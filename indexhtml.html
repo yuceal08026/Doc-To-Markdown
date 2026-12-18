@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- CSP: betikler yalnızca aşağıdaki tam adreslerden ve bu sayfadaki tek betikten (karma ile); belge içeriği dışarı gönderilemez -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/turndown@7.1.2/dist/turndown.js https://cdn.jsdelivr.net/npm/turndown-plugin-gfm@1.0.2/dist/turndown-plugin-gfm.js https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js 'wasm-unsafe-eval' 'sha256-W/4GW7cLTuPo7XH+jmz8K578fNCi8kO3ELYbmK+mCJU='; style-src 'sha256-MKi59j/J0luj7TtJQ+rUS9+Uls9xdOJn2V3kd5Krhug='; worker-src blob:; connect-src https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/tesseract-core-simd-lstm.wasm.js https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/tesseract-core-lstm.wasm.js https://cdn.jsdelivr.net/npm/@tesseract.js-data/tur@1.0.0/4.0.0_best_int/tur.traineddata.gz https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng.traineddata.gz; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Belge → Markdown</title>
+<!-- SRI değerleri npm paketlerinden openssl dgst -sha384 ile hesaplandı (jsDelivr /npm/ dosyaları birebir aynıdır) -->
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js" integrity="sha384-nFoSjZIoH3CCp8W639jJyQkuPHinJ2NHe7on1xvlUA7SuGfJAfvMldrsoAVm6ECz" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/turndown@7.1.2/dist/turndown.js" integrity="sha384-jz8bbuCPKxQBEcgaro/3+eMFneW3+kRVLS0pOVZX4CS6lSr8zG+aaBWqenopTc2Z" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/turndown-plugin-gfm@1.0.2/dist/turndown-plugin-gfm.js" integrity="sha384-2TroN1N6OfLQ+K4qttptnIfMREzUlMa3hW/nZqDZXv7Sm9BkESfGEupDEqCbzyRl" crossorigin="anonymous"></script>
+<style>
+  :root { color-scheme:light dark; --bg:#f6f5f2; --card:#fff; --ink:#1f2328; --muted:#6b7075; --line:#e2e0db; --accent:#2f5d8a; --on-accent:#fff; --ok:#2e7d4f; --warn:#a86a00; --err:#b3261e; --drop-line:#b9b6ae; --over:#eef3f8; --fatal-bg:#fdecea; --warn-bg:#fff6dc; --code-bg:#f1efea; }
+  :root[data-theme=light] { color-scheme:light; }
+  /* Koyu tema: yalnızca değişkenler değişir (elle seçilince ya da sistem koyuysa) */
+  :root[data-theme=dark] { color-scheme:dark; --bg:#16181b; --card:#202327; --ink:#e4e4e1; --muted:#9aa0a6; --line:#363a40; --accent:#79aee0; --on-accent:#0e1621; --ok:#62c48f; --warn:#e3a94a; --err:#f2837a; --drop-line:#4b5057; --over:#1d2834; --fatal-bg:#3b1e1c; --warn-bg:#33291a; --code-bg:#2a2d32; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme=light]) { --bg:#16181b; --card:#202327; --ink:#e4e4e1; --muted:#9aa0a6; --line:#363a40; --accent:#79aee0; --on-accent:#0e1621; --ok:#62c48f; --warn:#e3a94a; --err:#f2837a; --drop-line:#4b5057; --over:#1d2834; --fatal-bg:#3b1e1c; --warn-bg:#33291a; --code-bg:#2a2d32; }
+  }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font:15px/1.5 system-ui, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:1100px; margin:0 auto; padding:28px 20px 40px; }
+  .top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .top button { flex:none; padding:4px 10px; font-size:13px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  #drop { border:2px dashed var(--drop-line); border-radius:12px; background:var(--card); padding:36px 20px; text-align:center; cursor:pointer; transition:.15s; }
+  #drop.over { border-color:var(--accent); background:var(--over); }
+  #drop strong { font-size:17px; }
+  #drop .hint { color:var(--muted); font-size:13px; margin-top:6px; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:16px 0; }
+  .grow { flex:1; }
+  .btns { display:flex; gap:6px; flex-wrap:wrap; }
+  button { font:inherit; color:inherit; border:1px solid var(--line); background:var(--card); padding:7px 14px; border-radius:8px; cursor:pointer; }
+  button.primary { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+  button:disabled { opacity:.45; cursor:default; }
+  button[aria-pressed=true] { background:var(--over); border-color:var(--accent); }
+  #folderInfo { color:var(--muted); font-size:13px; }
+  .grid { display:grid; grid-template-columns: 340px 1fr; gap:16px; }
+  .tabs { display:none; gap:6px; margin:0 0 10px; }
+  @media (max-width:820px){
+    .grid { grid-template-columns:1fr; }
+    .tabs { display:flex; }
+    body[data-view=out] #listCol, body:not([data-view=out]) .panel { display:none; }
+  }
+  #list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+  #list li { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; cursor:pointer; position:relative; }
+  #list li.sel { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+  .name { font-weight:600; word-break:break-all; }
+  .meta { font-size:12.5px; color:var(--muted); margin-top:2px; }
+  .listbar { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; font-size:13px; color:var(--muted); }
+  .listbar button { padding:4px 10px; font-size:13px; }
+  #search { width:100%; margin:0 0 8px; font:inherit; font-size:13.5px; padding:5px 8px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--ink); }
+  #list li .name { padding-right:26px; }
+  .rm { position:absolute; top:6px; right:6px; border:0; background:none; padding:2px 6px; color:var(--muted); font-size:15px; line-height:1; }
+  .rm:hover { color:var(--err); }
+  .acts { display:flex; gap:6px; }
+  .acts button { margin-top:6px; padding:3px 10px; font-size:12.5px; }
+  .st-ok { color:var(--ok); } .st-warn { color:var(--warn); } .st-err { color:var(--err); }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:10px; display:flex; flex-direction:column; min-height:420px; min-width:0; }
+  .panel header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:8px 12px; border-bottom:1px solid var(--line); }
+  .panel header #curName { font-size:13px; color:var(--muted); word-break:break-all; }
+  .panel header button { padding:4px 10px; font-size:13px; }
+  textarea { flex:1; border:0; resize:vertical; padding:12px; font:13px/1.5 Consolas, "Cascadia Mono", monospace; min-height:420px; outline:none; border-radius:0 0 10px 10px; background:var(--card); color:var(--ink); }
+  #editHint { margin:0; padding:4px 12px; font-size:12px; color:var(--muted); border-bottom:1px dashed var(--line); }
+  #fatal { background:var(--fatal-bg); border:2px solid var(--err); color:var(--err); border-radius:10px; padding:12px 16px; margin:0 0 16px; font-weight:600; }
+  #fatal small { display:block; font-weight:400; color:var(--ink); margin-top:4px; }
+  #pdfWarn { background:var(--card); border:1px solid var(--warn); border-left-width:4px; border-radius:10px; padding:10px 14px; margin:0 0 16px; font-size:13.5px; }
+  #pdfWarn b { color:var(--warn); }
+  #warnBox { display:flex; gap:12px; justify-content:space-between; align-items:flex-start; background:var(--warn-bg); border:1px solid var(--warn); border-left-width:4px; border-radius:10px; padding:10px 14px; margin:0 0 16px; font-size:13.5px; }
+  #warnBox button { flex:none; padding:3px 10px; font-size:12.5px; }
+  .queue { display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin:0 0 16px; font-size:13.5px; }
+  .queue progress { flex:1; min-width:120px; height:8px; accent-color:var(--accent); }
+  .queue button { padding:3px 10px; font-size:12.5px; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  #list li:focus-visible { outline-offset:-1px; }
+  #list li progress { width:100%; height:6px; margin-top:6px; accent-color:var(--accent); }
+  .ed { color:var(--accent); }
+  details#settings { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin:0 0 16px; }
+  details#settings summary { cursor:pointer; font-size:14px; }
+  details#settings .sumhint { color:var(--muted); font-size:12.5px; }
+  details#settings .opts { display:grid; gap:10px; margin-top:8px; max-width:760px; }
+  details#settings .grp { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:8px 0 0; }
+  label.set { display:grid; grid-template-columns:auto 1fr; gap:2px 10px; align-items:start; cursor:pointer; font-size:14px; }
+  label.set input[type=checkbox] { margin-top:3px; width:16px; height:16px; }
+  label.set b { font-weight:600; }
+  label.set small { display:block; grid-column:2; color:var(--muted); font-size:12.5px; line-height:1.45; }
+  label.set > span:not(.lead) { display:block; }
+  label.set .lead { grid-column:1 / -1; font-weight:600; }
+  label.set select, label.set input[type=number] { grid-column:1 / -1; justify-self:start; }
+  label.set > small { grid-column:1 / -1; }
+  details.adv { border-top:1px dashed var(--line); padding-top:8px; margin-top:4px; }
+  details.adv > summary { font-size:13.5px; color:var(--muted); margin-bottom:8px; }
+  details.adv label.set { margin-bottom:10px; }
+  details#settings select { font:inherit; padding:3px 6px; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:6px; }
+  .setfoot { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; border-top:1px solid var(--line); padding-top:8px; }
+  .setfoot button { padding:4px 10px; font-size:13px; }
+  details#settings .hint { font-size:12.5px; color:var(--muted); margin:2px 0 0; }
+  .q-high { color:var(--ok); } .q-mid { color:var(--warn); } .q-low { color:var(--err); }
+  #report { padding:6px 12px; border-bottom:1px solid var(--line); font-size:12.5px; color:var(--muted); }
+  #report b { font-weight:600; }
+  details#settings input[type=number] { width:90px; font:inherit; padding:2px 6px; background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:6px; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  #drop.disabled { opacity:.45; cursor:not-allowed; border-color:var(--line); }
+  /* Önizleme: Markdown'dan DOM ile kurulur (ham HTML yok) */
+  #preview { flex:1; padding:12px 18px; overflow:auto; min-height:420px; max-height:75vh; font-size:14.5px; }
+  #preview h1, #preview h2, #preview h3, #preview h4 { margin:1em 0 .4em; line-height:1.25; }
+  #preview h1 { font-size:1.6em; } #preview h2 { font-size:1.35em; } #preview h3 { font-size:1.15em; } #preview h4, #preview h5, #preview h6 { font-size:1em; }
+  #preview pre { background:var(--code-bg); padding:10px 12px; border-radius:8px; overflow:auto; font:12.5px/1.45 Consolas, "Cascadia Mono", monospace; }
+  #preview code { background:var(--code-bg); padding:0 3px; border-radius:4px; font-family:Consolas, "Cascadia Mono", monospace; font-size:.92em; }
+  #preview pre code { background:none; padding:0; }
+  #preview table { border-collapse:collapse; margin:.6em 0; font-size:13.5px; }
+  #preview th, #preview td { border:1px solid var(--line); padding:4px 8px; text-align:left; vertical-align:top; }
+  #preview blockquote { margin:.6em 0; padding:0 12px; border-left:3px solid var(--line); color:var(--muted); }
+  #preview hr { border:0; border-top:1px solid var(--line); margin:1.2em 0; }
+  #preview .pv-img, #preview .pv-link { color:var(--accent); }
+  #preview .pv-meta { font-size:12.5px; color:var(--muted); background:var(--code-bg); border-radius:8px; padding:8px 12px; white-space:pre-wrap; margin:0 0 12px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div>
+      <h1>Belge → Markdown</h1>
+      <p class="sub">Word (.docx), PDF ya da EPUB dosyalarını bırakın, Markdown (.md) olarak kaydedin. Her şey bu tarayıcıda çalışır; dosyalar hiçbir yere yüklenmez.</p>
+    </div>
+    <button id="themeBtn" type="button" title="Açık / koyu görünüm">Tema: Otomatik</button>
+  </div>
+
+  <div id="fatal" role="alert" hidden></div>
+  <div id="pdfWarn" role="status" hidden></div>
+  <div id="warnBox" role="alert" hidden><span id="warnText"></span><button id="warnClose" type="button">Kapat</button></div>
+
+  <div id="drop" tabindex="0" role="button" aria-label="Dosya seçin ya da dosyaları buraya sürükleyin" aria-describedby="dropHint">
+    <strong>Dosyaları buraya sürükleyin</strong> ya da tıklayıp seçin
+    <div class="hint" id="dropHint">.docx · .pdf · .epub · .txt · .md · klasör de bırakabilirsiniz</div>
+    <input id="picker" type="file" multiple accept=".docx,.pdf,.epub,.txt,.md" hidden>
+  </div>
+
+  <div class="bar">
+    <button id="pickFolder" class="primary">Kayıt klasörünü seç</button>
+    <span id="folderInfo">Klasör seçilmedi. Dosyalar İndirilenler klasörüne iner.</span>
+    <span class="grow"></span>
+    <button id="saveAll" disabled hidden>Hepsini klasöre kaydet</button>
+    <button id="zipAll" disabled>Hepsini indir (.zip)</button>
+  </div>
+
+  <div id="queue" class="queue" role="status" hidden>
+    <span id="queueText"></span>
+    <progress id="queueBar" max="100" aria-label="Toplam ilerleme"></progress>
+    <button id="stopAll" type="button">Hepsini durdur</button>
+  </div>
+
+  <details id="settings">
+    <summary>⚙ Ayarlar <span class="sumhint">(isteğe bağlı: hiç dokunmadan da kullanabilirsiniz)</span></summary>
+    <div class="opts">
+
+      <h3 class="grp">Kaydetme</h3>
+      <label class="set"><input type="checkbox" id="opt-autoSave">
+        <span><b>Dönüşen dosyayı hemen kaydet</b>
+        <small>Kapalıyken (önerilen) dosyalar listede bekler; siz "Kaydet" ya da "Hepsini indir" düğmesine basınca kaydedilir. Açıkken dönüşür dönüşmez kaydedilir; birden çok dosya bırakırsanız önce size sorulur ve hepsi tek bir .zip dosyası olarak iner.</small></span></label>
+      <label class="set"><input type="checkbox" id="opt-overwrite">
+        <span><b>Aynı adda dosya varsa eskisinin yerine yaz</b>
+        <small>Yalnızca "Kayıt klasörünü seç" ile bir klasör seçtiyseniz işe yarar. Kapalıyken eski dosyanız silinmez; yenisi "rapor 2.md" gibi numaralı bir adla kaydedilir. Açarken bir kez daha sorulur ve sayfa yenilenince yeniden kapanır.</small></span></label>
+      <label class="set"><input type="checkbox" id="opt-images">
+        <span><b>Resimleri de kaydet</b>
+        <small>Word ve EPUB içindeki resimler ayrı dosyalar olarak saklanır ve metinde yerleri gösterilir. Bu durumda dosya .zip olarak iner (içinde metin ve "media" klasörü); klasör seçtiyseniz resimler oradaki "media" klasörüne yazılır. PDF'teki resimler alınamaz.</small></span></label>
+
+      <h3 class="grp">Word dosyaları</h3>
+      <label class="set"><input type="checkbox" id="opt-comments">
+        <span><b>Kenar notlarını (yorumları) da ekle</b>
+        <small>Belgeye başkalarının yazdığı yorumlar metnin sonuna eklenir. Yorumlar kişisel notlar içerebileceği için kapalı başlar. Dipnotlar her zaman eklenir.</small></span></label>
+
+      <h3 class="grp">PDF dosyaları</h3>
+      <label class="set"><input type="checkbox" id="opt-pageMarks">
+        <span><b>Sayfa numaralarını göster</b>
+        <small>Her sayfanın başına "[Sayfa 3]" gibi bir not ekler; metnin hangi sayfadan geldiğini görürsünüz. Kapalıyken sayfa sonunda yarım kalan cümleler bir sonraki sayfayla birleştirilir.</small></span></label>
+      <label class="set"><input type="checkbox" id="opt-cleanEdges">
+        <span><b>Her sayfada tekrar eden yazıları sil</b>
+        <small>Sayfaların en üstünde ve en altında her seferinde aynı olan yazıları (dergi adı, sayfa numarası gibi) metinden çıkarır.</small></span></label>
+      <label class="set"><input type="checkbox" id="opt-columns">
+        <span><b>İki sütunlu sayfaları sırayla oku</b>
+        <small>Gazete ya da dergi gibi iki sütunlu sayfalarda önce sol, sonra sağ sütun okunur. Sayfanın düzeninden emin olunamazsa metin olduğu gibi bırakılır ve bir uyarı gösterilir.</small></span></label>
+      <label class="set"><input type="checkbox" id="opt-ocr">
+        <span><b>Taranmış sayfalardaki yazıyı tanı (OCR)</b>
+        <small>Sayfaları fotoğraf gibi olan (taranmış) PDF'lerde yazıyı resimden okur; Türkçe ve İngilizce. İlk kullanımda yaklaşık 9 MB'lık tanıma dosyası indirilir; belgeniz yine bilgisayarınızdan çıkmaz. Sayfa başına birkaç saniye sürer ve harf hataları olabilir. Kapalıyken de taranmış bir PDF'in yanındaki "Yazıyı tanı" düğmesiyle tek dosya için deneyebilirsiniz.</small></span></label>
+      <label class="set"><input type="checkbox" id="opt-joinHyphens">
+        <span><b>Satır sonunda bölünmüş kelimeleri birleştir</b>
+        <small>"bilgi-" ile alt satırdaki "sayar" birleşip "bilgisayar" olur. Yalnızca alt satır küçük harfle sürüyorsa yapılır.</small></span></label>
+      <label class="set"><span class="lead">Başlıkları bulma</span>
+        <select id="opt-headingRatio">
+          <option value="1.3">Az: yalnızca çok büyük yazılar başlık olur</option>
+          <option value="1.18">Normal (önerilen)</option>
+          <option value="1.08">Çok: biraz büyük yazılar da başlık olur</option>
+        </select>
+        <small>PDF'te başlıklar, yazının normal metinden ne kadar büyük olduğuna bakılarak bulunur. Başlıklar kaçıyorsa "Çok", gereksiz başlık çıkıyorsa "Az" seçin.</small></label>
+
+      <h3 class="grp">Dosyanın başı</h3>
+      <label class="set"><input type="checkbox" id="opt-frontMatter">
+        <span><b>En üste belge bilgisi ekle</b>
+        <small>Dosyanın en başına belgenin adı, nereden geldiği, sayfa sayısı ve dönüştürme tarihi yazılır. Belgenin kendi büyük başlığı yoksa dosya adı başlık olarak eklenir.</small></span></label>
+
+      <details class="adv">
+        <summary>Gelişmiş: yapay zekâ araçları için (çoğu kişinin ihtiyacı yok)</summary>
+        <label class="set"><span class="lead">Uzun belgeleri parçalara böl</span>
+          <select id="opt-chunkTokens">
+            <option value="0">Bölme (önerilen)</option>
+            <option value="500">Küçük parçalar (yaklaşık 1.500 harf)</option>
+            <option value="1000">Orta parçalar (yaklaşık 3.000 harf)</option>
+            <option value="2000">Büyük parçalar (yaklaşık 6.000 harf)</option>
+            <option value="4000">Çok büyük parçalar (yaklaşık 12.000 harf)</option>
+          </select>
+          <small>ChatGPT, Claude gibi araçlara çok uzun bir belgeyi parça parça vermek için. Her parça ayrı bir dosya olur ve hepsi tek bir .zip içinde iner. Bölümler ortadan kesilmez; önce başlıklardan, sonra paragraflardan bölünür.</small></label>
+        <label class="set"><span class="lead">Uzunluk hesabı (kaç harf = 1 birim)</span>
+          <input type="number" id="opt-tokenRatio" min="1" max="10" step="0.1">
+          <small>Listede görünen "~… token" sayısı, belgenin yapay zekâ için yaklaşık uzunluğudur. "Token" kelime parçası demektir; Türkçede kabaca 3 harf 1 token sayılır. Emin değilseniz 3 bırakın.</small></label>
+      </details>
+
+      <div class="setfoot">
+        <span class="hint">Ayarlar kendiliğinden saklanır ve bundan sonra dönüştürdüğünüz dosyalar için geçerli olur.</span>
+        <button id="resetSettings" type="button">Varsayılanlara dön</button>
+      </div>
+    </div>
+  </details>
+
+  <nav class="tabs" aria-label="Görünüm">
+    <button id="tabList" type="button" aria-pressed="true">Dosyalar</button>
+    <button id="tabOut" type="button" aria-pressed="false">Sonuç</button>
+  </nav>
+
+  <div class="grid">
+    <div id="listCol">
+      <div class="listbar"><span id="count">Liste boş</span><button id="clearList" disabled>Listeyi temizle</button></div>
+      <input id="search" type="search" placeholder="Listede ara…" aria-label="Listede dosya adına göre ara" hidden>
+      <ul id="list" aria-describedby="listHelp"></ul>
+      <span id="listHelp" class="sr">Ok tuşlarıyla dosyalar arasında gezinin, Delete tuşuyla seçili dosyayı listeden kaldırın.</span>
+    </div>
+    <div class="panel">
+      <header><span id="curName">Sonuç</span>
+        <span class="btns">
+          <button id="modeMd" type="button" aria-pressed="true" title="Markdown metnini gösterir; düzenleyebilirsiniz">Metin</button>
+          <button id="modePrev" type="button" aria-pressed="false" title="Metnin biçimlenmiş hâli (yalnızca bakmak için)">Görünüm</button>
+          <button id="copyBtn" disabled>Kopyala</button>
+          <button id="saveBtn" disabled>Kaydet</button>
+        </span>
+      </header>
+      <div id="report" hidden></div>
+      <p id="editHint" hidden>Metni bu kutuda düzeltebilirsiniz; kaydederken düzeltilmiş hâli kullanılır.</p>
+      <textarea id="out" readonly aria-label="Markdown metni (salt okunur)" placeholder="Dönüştürülen Markdown burada görünecek. Dönüşümden sonra düzenleyebilirsiniz."></textarea>
+      <div id="preview" tabindex="0" aria-label="Biçimlenmiş görünüm" hidden></div>
+    </div>
+  </div>
+  <div id="live" class="sr" aria-live="polite"></div>
+</main>
+
+<script>
+// pdf.js worker: CSP'deki connect-src ile aynı adres; bütünlüğü fetch ile denetlenir
+const WORKER_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+const WORKER_SRI = 'sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2';
+
+const $ = id => document.getElementById(id);
+const items = [];          // {file, mdName, md, status, note, info, q, media, ...}
+let dirHandle = null, selected = -1;
+let td = null;             // Turndown örneği (kütüphaneler yüklenince kurulur)
+let workerReady = null;    // pdf.js worker hazır olunca çözülür
+let locked = false;        // kütüphane hatasında arayüz kilitli
+
+/* ---------- Sınırlar (tarayıcı donmasın) ---------- */
+const BIG_PAGES = 200;                         // "biraz sürebilir" uyarısı (sınır değil)
+const BIG_BYTES = 15 * 1024 * 1024;           // "biraz sürebilir" uyarısı
+const MAX_MEDIA = 100 * 1024 * 1024;          // bir belgeden alınacak resimlerin toplamı
+const MAX_FOLDER_FILES = 500;
+const SUPPORTED = ['docx', 'pdf', 'epub', 'txt', 'md'];
+const extOf = name => name.includes('.') ? name.split('.').pop().toLowerCase() : '';
+const mb = n => (n / 1024 / 1024).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+
+/* ---------- Ayarlar (localStorage) ---------- */
+const SKEY = 'belge2md.ayarlar';
+const DEFAULTS = { autoSave: false, overwrite: false, images: false, comments: false, pageMarks: true, cleanEdges: true, columns: true, joinHyphens: true, ocr: false, headingRatio: 1.18, frontMatter: true, chunkTokens: 0, tokenRatio: 3.0, theme: 'auto' };
+// Sayısal ayarların geçerlilik denetimi
+const VALID = { chunkTokens: v => Number.isInteger(v) && v >= 0 && v <= 1e6, tokenRatio: v => v >= 1 && v <= 10, headingRatio: v => v >= 1.02 && v <= 2, theme: v => ['auto', 'light', 'dark'].includes(v) };
+const SESSION_ONLY = ['overwrite'];   // saklanmaz: her açılışta kapalı başlar
+const validSetting = (k, v) => typeof v === typeof DEFAULTS[k] && (!VALID[k] || VALID[k](v));
+const S = { ...DEFAULTS };
+try {
+  const saved = JSON.parse(localStorage.getItem(SKEY) || '{}');
+  for (const k in DEFAULTS) if (!SESSION_ONLY.includes(k) && validSetting(k, saved[k])) S[k] = saved[k];
+} catch (e) { console.warn('Ayarlar okunamadı', e); }
+function storeSettings() {
+  const out = { ...S }; SESSION_ONLY.forEach(k => out[k] = DEFAULTS[k]);
+  try { localStorage.setItem(SKEY, JSON.stringify(out)); } catch (e) { console.warn('Ayarlar kaydedilemedi', e); }
+}
+
+/* ---------- İptal ---------- */
+// Durdur düğmesi için iptal hatası
+const stopped = () => Object.assign(new Error('Durduruldu'), { name: 'AbortError' });
+// Her dönüşümün denetimi: cancel() bekleyen işi hemen kestirir (race)
+function makeCtl() {
+  let rej;
+  const c = { stop: false };
+  c.stopP = new Promise((_, r) => rej = r);
+  c.stopP.catch(() => {});
+  c.cancel = () => { if (!c.stop) { c.stop = true; rej(stopped()); } };
+  return c;
+}
+const race = (p, ctl) => ctl ? Promise.race([p, ctl.stopP]) : p;
+
+/* ---------- Türkçe metin temizliği (PDF ve EPUB) ---------- */
+const LIG = { '\uFB00': 'ff', '\uFB01': 'fi', '\uFB02': 'fl', '\uFB03': 'ffi', '\uFB04': 'ffl' };
+function cleanText(s) {
+  return s.normalize('NFC')
+    .replace(/[\uFB00-\uFB04]/g, c => LIG[c])          // ligatürler
+    .replace(/i\u0307/g, 'i')                           // "i̇" (i + birleşik nokta) → i
+    .replace(/[\u00AD\u200B-\u200D\u2060\uFEFF]/g, '');  // yumuşak tire, sıfır genişlikli karakterler
+}
+
+/* ---------- Belge HTML'ini temizleme (Word ve EPUB, Turndown'dan önce) ---------- */
+// Bu belgeler sayfaya hiç eklenmez; yalnızca etkisiz (inert) belgelerde işlenir
+const DROP_TAGS = 'script,style,iframe,frame,frameset,object,embed,applet,form,input,button,select,textarea,link,meta,base,noscript,template,audio,video,source,track,canvas,portal';
+const URL_ATTRS = ['href', 'xlink:href', 'src', 'action', 'formaction', 'poster', 'data', 'background', 'srcset', 'srcdoc'];
+// Bağlantıda yalnızca http(s), mailto, # ve göreli adres kalır
+function safeHref(v) {
+  const s = (v || '').replace(/[\x00-\x20\u00A0\u200B-\u200D\uFEFF]+/g, '');
+  if (!s) return null;
+  if (/^(https?:|mailto:|#)/i.test(s)) return v.trim();
+  return /^[a-z][a-z0-9+.-]*:/i.test(s) ? null : v.trim();
+}
+function sanitizeDoc(doc) {
+  let n = 0;
+  doc.querySelectorAll(DROP_TAGS).forEach(e => { if (!/^(STYLE|META|LINK)$/.test(e.nodeName)) n++; e.remove(); });
+  doc.querySelectorAll('*').forEach(e => {
+    for (const a of [...e.attributes]) {
+      const name = a.name.toLowerCase();
+      if (name.startsWith('on')) { e.removeAttribute(a.name); n++; continue; }
+      if (name === 'style') { e.removeAttribute(a.name); continue; }
+      if (!URL_ATTRS.includes(name)) continue;
+      if (e.nodeName === 'IMG' && name === 'src' && a.value.startsWith('media/')) continue;   // kendi resim adımız
+      const ok = e.nodeName === 'A' && name === 'href' ? safeHref(a.value) : null;
+      if (ok === null) {
+        if (/^\s*(javascript|vbscript|data|file)\s*:/i.test(a.value.replace(/[\x00-\x20]+/g, ''))) n++;
+        e.removeAttribute(a.name);
+      } else e.setAttribute(a.name, ok);
+    }
+  });
+  return n;
+}
+
+// Son kontrol: Markdown'da tehlikeli bağlantı ve ham HTML kalmasın (kod blokları hariç).
+// escapeAll: metnin içindeki her "<etiket" kaçışlanır (Word/EPUB/PDF/TXT); .md girdisinde yalnızca tehlikeliler.
+const BAD = '(?:javascript|vbscript|data|file)\\s*:';
+const RX_LINK = new RegExp('(\\]\\(\\s*<?)\\s*' + BAD + '[^)\\s>]*', 'gi');
+const RX_REF = new RegExp('^(\\s{0,3}\\[[^\\]]+\\]:\\s*<?)\\s*' + BAD + '\\S*', 'i');
+const RX_AUTO = new RegExp('<(?=\\s*' + BAD + ')', 'gi');
+const RX_TAG_ALL = /(^|[^\\])<(?=[A-Za-z\/!?])/g;
+const RX_TAG_BAD = new RegExp('<(?=\\/?\\s*(?:script|iframe|object|embed|style|form|link|meta|base|frame|frameset|svg|math|template|noscript|input|button|textarea|select|portal)\\b|[A-Za-z][^>]*\\s(?:on[a-z]+\\s*=|(?:href|src|action|formaction|xlink:href)\\s*=\\s*["\']?\\s*' + BAD + '))', 'gi');
+function mdGuard(md, escapeAll) {
+  let n = 0, fence = false;
+  const count = f => (...a) => { n++; return f(...a); };
+  const lines = md.split('\n').map(l => {
+    if (/^\s*(```|~~~)/.test(l)) { fence = !fence; return l; }
+    if (fence) return l;
+    // Satır içi kod (`...`) olduğu gibi kalır
+    return l.split(/(`+[^`]*`+)/).map((part, i) => {
+      if (i % 2) return part;
+      part = part.replace(RX_LINK, count((m, p) => p + '#'))
+        .replace(RX_REF, count((m, p) => p + '#'))
+        .replace(RX_AUTO, count(() => '\\<'));
+      if (escapeAll) part = part.replace(RX_TAG_ALL, '$1\\<');
+      else part = part.replace(RX_TAG_BAD, count(() => '\\<'));
+      return part;
+    }).join('');
+  });
+  return { md: lines.join('\n'), n };
+}
+
+/* ---------- Tablolar (Word ve EPUB) ---------- */
+// İlk satırı başlık yap, hücreleri tek satır düz metne indir (Markdown tablo olarak kalsın)
+function fixTables(doc) {
+  doc.querySelectorAll('table').forEach(t => {
+    t.querySelectorAll('td, th').forEach(c => {
+      const parts = [...c.querySelectorAll('p, li')].map(p => p.textContent.trim()).filter(Boolean);
+      const txt = (parts.length ? parts.join(' / ') : c.textContent).replace(/\s+/g, ' ').replace(/\|/g, '/').trim();
+      c.textContent = txt;
+    });
+    const first = t.rows[0];
+    if (!first) return;
+    [...first.cells].forEach(c => {
+      if (c.nodeName === 'TD') { const th = doc.createElement('th'); th.textContent = c.textContent; c.replaceWith(th); }
+    });
+    if (first.parentNode.nodeName !== 'THEAD') {
+      const thead = doc.createElement('thead'); thead.appendChild(first); t.insertBefore(thead, t.firstChild);
+    }
+  });
+}
+
+/* ---------- Kod paragrafları (Word) ---------- */
+const MONO = /consolas|courier|mono|menlo|monaco|lucida console|cascadia|source code|fira code|jetbrains|inconsolata/i;
+const CODE_STYLE = /(^|\s)(code|kod)(\s|$)|preformatted/i;
+const SQL_START = /^(SELECT|INSERT\s+INTO|UPDATE|DELETE\s+FROM|CREATE\s+(OR\s+REPLACE\s+)?(TABLE|VIEW|INDEX|UNIQUE\s+INDEX|DATABASE|SCHEMA|PROCEDURE|FUNCTION|TRIGGER)|ALTER\s+(TABLE|VIEW)|DROP\s+(TABLE|VIEW|INDEX|DATABASE|SCHEMA)|TRUNCATE\s+TABLE|WITH\s+\w+\s+AS|MERGE\s+INTO|GRANT|REVOKE)\s/;
+
+// Metni yazı tipi eş aralıklı olan ya da stil adı "Code/Kod" olan paragrafları işaretle
+function markMonoParagraph(p) {
+  const runs = [];
+  (function walk(n) { (n.children || []).forEach(c => { if (c.type === 'run') runs.push(c); else walk(c); }); })(p);
+  const textRuns = runs.filter(r => (r.children || []).some(c => c.type === 'text' && c.value.trim()));
+  const mono = textRuns.length > 0 && textRuns.every(r => r.font && MONO.test(r.font));
+  return mono || (p.styleName && CODE_STYLE.test(p.styleName)) ? { ...p, styleName: 'BelgeKod' } : p;
+}
+
+// Satır sonlarını (<br>) koruyarak metin
+function lineText(node) {
+  let s = '';
+  node.childNodes.forEach(n => { s += n.nodeName === 'BR' ? '\n' : n.nodeType === 3 ? n.textContent : lineText(n); });
+  return s;
+}
+
+// Kod paragraflarını <pre><code> yap; Turndown bunları ``` bloğuna çevirir (kaçış yok)
+function codeBlocks(doc) {
+  const mk = (text, lang) => {
+    const pre = doc.createElement('pre'), code = doc.createElement('code');
+    if (lang) code.className = 'language-' + lang;
+    code.textContent = text.split('\n').map(l => l.replace(/\s+$/, '')).join('\n').replace(/^\n+|\n+$/g, '');
+    pre.appendChild(code);
+    return pre;
+  };
+  // 1) Eş aralıklı yazı tipi / kod stili (mammoth bunları pre.belge-kod olarak verir)
+  doc.querySelectorAll('pre.belge-kod').forEach(pre => {
+    const t = lineText(pre);
+    pre.replaceWith(mk(t, SQL_START.test(t.trim()) ? 'sql' : ''));
+  });
+  // 2) SQL deseni: büyük harfli komutla başlayıp ';' ile biten paragraf ya da ardışık paragraflar
+  const ps = [...doc.body.querySelectorAll('p')];
+  for (const p of ps) {
+    if (!p.isConnected || p.closest('table, li')) continue;
+    let text = lineText(p).trim();
+    if (!SQL_START.test(text)) continue;
+    const group = [p];
+    while (!/;$/.test(text) && group.length < 30) {
+      const nx = group[group.length - 1].nextElementSibling;
+      if (!nx || nx.nodeName !== 'P') break;
+      const t = lineText(nx).trim();
+      if (!t || t.length > 200 || /[.:]$/.test(t)) break;   // düzyazıya ulaştı
+      group.push(nx); text += '\n' + t;
+    }
+    if (!/;$/.test(text)) continue;
+    group[0].replaceWith(mk(text, 'sql'));
+    group.slice(1).forEach(g => g.remove());
+  }
+}
+
+/* ---------- Sıkıştırılmış dosyalar (.docx, .epub) ---------- */
+// Bozuk ya da yanlış türdeki dosyalar için anlaşılır hata
+async function openZip(buf, ctl, kind) {
+  let zip;
+  try { zip = await race(JSZip.loadAsync(buf), ctl); }
+  catch (e) {
+    if (e.name === 'AbortError') throw e;
+    throw new Error(`Dosya bozuk ya da gerçek bir ${kind} dosyası değil`);
+  }
+  return zip;
+}
+
+/* ---------- Resimler (isteğe bağlı, yalnızca Word ve EPUB) ---------- */
+const IMG_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'image/bmp': 'bmp' };
+const mimeOf = path => ({ png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp' })[extOf(path)] || '';
+// Her dönüşüm için benzersiz önek: aynı adlı iki belgenin resimleri karışmasın
+function newMedia(item) {
+  const slug = item.mdName.replace(/\.md$/i, '').normalize('NFC').replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'belge';
+  const rnd = [...crypto.getRandomValues(new Uint8Array(2))].map(b => b.toString(16).padStart(2, '0')).join('');
+  return { prefix: `${slug}-${rnd}`, list: [], bytes: 0 };
+}
+// Resmi listeye ekler, Markdown'daki yolunu döndürür; alınamazsa null (SVG gibi türler alınmaz)
+async function takeImage(media, type, read) {
+  const ext = media && IMG_EXT[(type || '').toLowerCase()];
+  if (!ext) return null;
+  const data = await read();
+  if (!data || media.bytes + data.byteLength > MAX_MEDIA) return null;
+  media.bytes += data.byteLength;
+  const name = `media/${media.prefix}-${String(media.list.length + 1).padStart(3, '0')}.${ext}`;
+  media.list.push({ name, data });
+  return name;
+}
+
+/* ---------- Word (.docx) ---------- */
+async function docxToMd(buf, ctl, media) {
+  await openZip(buf, ctl, '.docx');
+  let skipped = 0, saved = 0;
+  const styleMap = [
+    "p[style-name='BelgeKod'] => pre.belge-kod:separator('\\n')",
+    "p[style-name='Caption'] => p.belge-altyazi:fresh",
+    "p[style-name='caption'] => p.belge-altyazi:fresh",
+    "p[style-name='Resim Yazısı'] => p.belge-altyazi:fresh"
+  ];
+  if (S.comments) styleMap.push('comment-reference => sup');
+  const res = await race(mammoth.convertToHtml({ arrayBuffer: buf }, {
+    convertImage: mammoth.images.imgElement(async image => {
+      const src = await takeImage(media, image.contentType, () => image.read());
+      if (src) saved++; else skipped++;
+      return { src: src || '' };
+    }),
+    transformDocument: mammoth.transforms.paragraph(markMonoParagraph),
+    styleMap
+  }), ctl);
+  const doc = new DOMParser().parseFromString(res.value, 'text/html');   // etkisiz belge: betik çalışmaz, resim yüklenmez
+  const blocked = sanitizeDoc(doc);
+  codeBlocks(doc);
+  fixTables(doc);
+  const md = td.turndown(doc.body);
+  return { md, skipped, saved, blocked, note: res.messages.length ? res.messages.length + ' uyarı (biçim)' : '' };
+}
+
+/* ---------- EPUB ---------- */
+function resolvePath(base, href) {
+  const parts = base ? base.split('/') : [];
+  let path = href.split('#')[0];
+  try { path = decodeURIComponent(path); } catch { /* bozuk kaçış: olduğu gibi */ }
+  for (const seg of path.split('/')) {
+    if (seg === '..') parts.pop(); else if (seg && seg !== '.') parts.push(seg);
+  }
+  return parts.join('/');
+}
+
+async function epubToMd(buf, progress, ctl, media) {
+  const zip = await openZip(buf, ctl, '.epub');
+  const parseXml = s => new DOMParser().parseFromString(s, 'application/xml');
+  const container = zip.file('META-INF/container.xml');
+  if (!container) throw new Error('Geçerli bir EPUB değil (container.xml yok)');
+  const opfPath = parseXml(await container.async('string')).getElementsByTagNameNS('*', 'rootfile')[0]?.getAttribute('full-path');
+  if (!opfPath || !zip.file(opfPath)) throw new Error('EPUB içerik listesi (OPF) bulunamadı');
+  const opf = parseXml(await zip.file(opfPath).async('string'));
+  const opfDir = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/')) : '';
+
+  // Metin dosyaları şifreliyse (DRM) okunamaz; yalnızca font gizleme varsa sorun yok
+  const enc = zip.file('META-INF/encryption.xml');
+  if (enc && /\.x?html?["']/i.test(await enc.async('string'))) {
+    throw new Error('Bu EPUB DRM ile korunuyor, metni okunamıyor');
+  }
+
+  const meta = tag => opf.getElementsByTagNameNS('*', tag)[0]?.textContent?.trim() || '';
+  const manifest = {};
+  [...opf.getElementsByTagNameNS('*', 'item')].forEach(it => manifest[it.getAttribute('id')] = {
+    href: it.getAttribute('href') || '', type: it.getAttribute('media-type') || '', props: it.getAttribute('properties') || ''
+  });
+  const spine = [...opf.getElementsByTagNameNS('*', 'itemref')].map(r => r.getAttribute('idref'));
+
+  const out = [];
+  let skipped = 0, saved = 0, blocked = 0;
+  for (let i = 0; i < spine.length; i++) {
+    if (ctl.stop) throw stopped();
+    progress(`bölüm ${i + 1}/${spine.length}`, Math.round(i / spine.length * 100));
+    const it = manifest[spine[i]];
+    if (!it || !/html/.test(it.type) || /\bnav\b/.test(it.props)) continue;
+    const path = resolvePath(opfDir, it.href);
+    const dir = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
+    const f = zip.file(path);
+    if (!f) continue;
+    const src = await race(f.async('string'), ctl);
+    let doc = new DOMParser().parseFromString(src, 'application/xhtml+xml');
+    let body = doc.getElementsByTagNameNS('*', 'body')[0];
+    if (doc.getElementsByTagName('parsererror').length || !body) {
+      doc = new DOMParser().parseFromString(src, 'text/html'); body = doc.body;
+    }
+    if (!body) continue;
+    // Gövdeyi etkisiz bir HTML belgesine taşı (sayfaya eklenmez, betik çalışmaz, resim yüklenmez)
+    const h = document.implementation.createHTMLDocument('');
+    for (const c of [...body.childNodes]) h.body.appendChild(h.importNode(c, true));
+    // SVG içindeki kapak resimleri <img> olsun; kalan SVG çizimleri atılır
+    h.querySelectorAll('svg').forEach(svg => {
+      const im = svg.querySelector('image');
+      if (!im) return svg.remove();
+      const img = h.createElement('img');
+      img.setAttribute('src', im.getAttribute('href') || im.getAttributeNS('http://www.w3.org/1999/xlink', 'href') || '');
+      svg.replaceWith(img);
+    });
+    for (const img of h.querySelectorAll('img')) {
+      const s = img.getAttribute('src') || '';
+      let name = null;
+      if (media && s && !/^[a-z][a-z0-9+.-]*:/i.test(s)) {
+        const zf = zip.file(resolvePath(dir, s));
+        if (zf) name = await takeImage(media, mimeOf(s), () => race(zf.async('uint8array'), ctl));
+      }
+      if (name) { img.setAttribute('src', name); saved++; }
+      else { img.removeAttribute('src'); skipped++; }
+    }
+    blocked += sanitizeDoc(h);
+    fixTables(h);
+    const md = td.turndown(h.body).trim();
+    if (md) out.push(md);
+  }
+  const md = cleanText(out.join('\n\n---\n\n')).replace(/\n{3,}/g, '\n\n');
+  const textLen = md.replace(/\*\[görsel\]\*|!\[[^\]]*\]\([^)]*\)/g, '').replace(/[\s*#\-]/g, '').length;
+  const empty = textLen < 200;
+  return {
+    md, title: cleanText(meta('title')), author: cleanText(meta('creator')), chapters: out.length, warn: empty, skipped, saved, blocked,
+    note: empty ? 'Neredeyse hiç metin yok: resimlerden oluşan bir EPUB olabilir' : `${out.length} bölüm`
+  };
+}
+
+/* ---------- Yazı tanıma (OCR, isteğe bağlı) ---------- */
+// Yalnızca gerektiğinde indirilir. Tüm dosyalar bütünlük (SRI) denetimiyle alınır; tanıma bu bilgisayarda yapılır.
+// SRI değerleri npm paketlerinden openssl dgst -sha384 ile hesaplandı (CSP'deki adreslerle aynı)
+const NPM = 'https://cdn.jsdelivr.net/npm/';
+const OCR_FILES = {
+  main: [NPM + 'tesseract.js@7.0.0/dist/tesseract.min.js', 'sha384-2BQ3U3OdKOb0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM'],
+  worker: [NPM + 'tesseract.js@7.0.0/dist/worker.min.js', 'sha384-iUyp1FxLBc4DYaSwxT1/G6elMdSh3vvQffNSmMiySoXDpk2XfS9ZcM4RjPSiqiw3'],
+  coreSimd: [NPM + 'tesseract.js-core@7.0.0/tesseract-core-simd-lstm.wasm.js', 'sha384-1PHRxr8cs/w6IDh6HZYHEHS+Li9cfjahWYKnioD1xvjs7wZD20qpwhD2+ZvhDmHU'],
+  core: [NPM + 'tesseract.js-core@7.0.0/tesseract-core-lstm.wasm.js', 'sha384-ljppwjVnA7rpAU/v9enQiR6pXDStaEAYw9I+7ddiEynJcmDNnjHCmcvizBeO3cSA'],
+  tur: [NPM + '@tesseract.js-data/tur@1.0.0/4.0.0_best_int/tur.traineddata.gz', 'sha384-BzqIEXklnKRtkXXm609/bh5yw9Adg/xPWvsalGrC4B1tIPHLpDryv49AIGRJ1WBq'],
+  eng: [NPM + '@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng.traineddata.gz', 'sha384-JI+fraGAoc5GBGIliuqzHRnP1nJyrukg5ggNSBv/TO+YOVj+6Te6XXQOx7ia10xq']
+};
+// İşlemci SIMD destekliyorsa hızlı çekirdek
+const simdOk = () => { try { return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch { return false; } };
+async function getBytes([url, sri]) {
+  const r = await fetch(url, { integrity: sri, mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.arrayBuffer();
+}
+function loadScript([url, sri]) {
+  return new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    sc.src = url; sc.integrity = sri; sc.crossOrigin = 'anonymous'; sc.referrerPolicy = 'no-referrer';
+    sc.onload = resolve; sc.onerror = () => reject(new Error(url + ' yüklenemedi'));
+    document.head.appendChild(sc);
+  });
+}
+let ocrP = null;
+function getOcr() {
+  if (!ocrP) {
+    ocrP = (async () => {
+      if (!window.Tesseract) await loadScript(OCR_FILES.main);
+      const [core, wk, tur, eng] = await Promise.all([getBytes(simdOk() ? OCR_FILES.coreSimd : OCR_FILES.core), getBytes(OCR_FILES.worker), getBytes(OCR_FILES.tur), getBytes(OCR_FILES.eng)]);
+      // tesseract.js 7.0.0 hatası: dil verisi elle verilince dil adı yerine verinin kendisini kullanıyor.
+      // Bütünlüğü denetlenmiş dosyada tek ifade düzeltilir (bulunamazsa hiç çalıştırılmaz).
+      const BUG = '"string"==typeof t?t:t.data';
+      let wtext = new TextDecoder().decode(wk);
+      if (wtext.split(BUG).length !== 2) throw new Error('tanıma işçisi beklenen sürüm değil');
+      wtext = wtext.replace(BUG, '"string"==typeof t?t:t.code');
+      // Çekirdek ve worker tek Blob'da: worker ayrıca betik indirmez, dil verisi de buradan verilir
+      const src = URL.createObjectURL(new Blob([core, '\n;\n', wtext], { type: 'text/javascript' }));
+      const make = Tesseract.createWorker([{ code: 'tur', data: new Uint8Array(tur) }, { code: 'eng', data: new Uint8Array(eng) }], 1,
+        { workerPath: src, workerBlobURL: false, corePath: 'yerel.js', cacheMethod: 'none' });
+      // Kurulum hata verip hiç yanıt dönmezse sonsuza dek beklenmesin
+      return Promise.race([make, new Promise((_, rej) => setTimeout(() => rej(new Error('tanıma kurulamadı (zaman aşımı)')), 90000))]);
+    })();
+    ocrP.catch(() => { ocrP = null; });
+  }
+  return ocrP;
+}
+async function ocrStop() { const p = ocrP; ocrP = null; try { (await p)?.terminate(); } catch { /* zaten kapalı */ } }
+
+// Tanınan metin: boş satırla ayrılan paragraflar, satır sonu tireleri birleşir
+const ocrText = t => cleanText(t).split(/\n\s*\n/).map(par => par.split('\n').map(l => l.trim()).filter(Boolean)
+  .reduce((a, l) => !a ? l : S.joinHyphens && /\p{Ll}-$/u.test(a) && /^\p{Ll}/u.test(l) ? a.slice(0, -1) + l : a + ' ' + l, ''))
+  .filter(Boolean).join('\n\n');
+
+async function ocrPdf(pdf, progress, ctl) {
+  progress('yazı tanıma hazırlanıyor (ilk seferde ~9 MB indirilir)…', 0);
+  let w;
+  try { w = await race(getOcr(), ctl); }
+  catch (e) {
+    if (e.name === 'AbortError') throw e;
+    console.error('OCR yüklenemedi', e);
+    throw new Error('Yazı tanıma dosyaları indirilemedi: internet bağlantısını ya da reklam engelleyiciyi kontrol edin');
+  }
+  const n = pdf.numPages, out = [];
+  let chars = 0, confSum = 0;
+  try {
+    for (let p = 1; p <= n; p++) {
+      if (ctl.stop) throw stopped();
+      const pct = Math.round((p - 1) / n * 100);
+      progress(`yazı tanınıyor: sayfa ${p}/${n} · %${pct}`, pct);
+      const page = await race(pdf.getPage(p), ctl);
+      const v1 = page.getViewport({ scale: 1 });
+      const vp = page.getViewport({ scale: Math.min(4, 2500 / Math.max(v1.width, v1.height)) });   // ~300 dpi
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(vp.width); canvas.height = Math.ceil(vp.height);
+      const cx = canvas.getContext('2d');
+      cx.fillStyle = '#fff'; cx.fillRect(0, 0, canvas.width, canvas.height);
+      await race(page.render({ canvasContext: cx, viewport: vp }).promise, ctl);
+      const { data } = await race(w.recognize(canvas), ctl);
+      page.cleanup(); canvas.width = canvas.height = 0;
+      const text = ocrText(data.text || '');
+      chars += text.length; confSum += data.confidence || 0;
+      if (S.pageMarks) out.push(`---\n**[Sayfa ${p}]**`);
+      if (text) out.push(text);
+    }
+  } catch (e) {
+    if (e.name === 'AbortError') await ocrStop();   // süren tanımayı da kes
+    throw e;
+  }
+  return { md: out.join('\n\n'), chars, conf: Math.round(confSum / Math.max(1, n)) };
+}
+
+/* ---------- PDF ---------- */
+const BULLET = /^([•▪●◦‣\-–—]|\(?\d{1,3}[.)]|\(?[a-zçğıöşü][.)]|[ivx]+[.)])\s/i;
+
+async function pdfToMd(buf, progress, ctl, ocr) {
+  try { await race(workerReady, ctl); }
+  catch (e) { if (e.name === 'AbortError') throw e; throw new Error('PDF desteği yüklenemedi: ' + (e.reason || e.message)); }
+  // isEvalSupported:false → CVE-2024-4367 önlemi (CSP de eval'i engelliyor)
+  // disableFontFace: yazı tanıma için sayfa çizilirken yazı tipi sayfaya eklenmez (CSP)
+  const task = pdfjsLib.getDocument({ data: buf, isEvalSupported: false, disableFontFace: true });
+  let pdf;
+  try { pdf = await race(task.promise, ctl); }
+  catch (e) {
+    await task.destroy();
+    if (e?.name === 'PasswordException') throw new Error('Parola korumalı PDF desteklenmiyor');
+    if (e?.name === 'InvalidPDFException') throw new Error('Dosya bozuk ya da gerçek bir PDF değil');
+    throw e;
+  }
+  try {
+    if (pdf.numPages > BIG_PAGES) progress(`${pdf.numPages} sayfa, biraz sürebilir…`, 0);
+    const r = await pdfPages(pdf, progress, ctl);
+    if (!r.scanned || !ocr) return r;
+    const o = await ocrPdf(pdf, progress, ctl);
+    const empty = o.chars / Math.max(1, r.pages) < 40;
+    return { ...r, md: o.md, ocr: true, scanned: empty, warn: true, shortRatio: null, lineCount: 0, negGaps: 0, edgeLines: null, conf: o.conf,
+      note: empty ? 'Yazı tanıma da sayfalarda okunabilir yazı bulamadı' : `${r.pages} sayfa yazı tanıma ile okundu (ortalama güven %${o.conf}); yanlış okunan harfler olabilir, metni kontrol edin` };
+  } finally { await pdf.destroy(); }   // worker belleğini her durumda bırak
+}
+
+// İki sütunlu sayfa: önce üst bilgi, sonra sol sütun, sonra sağ sütun, sonra alt bilgi.
+// Emin olunamazsa sıraya dokunulmaz ('unsure').
+function orderColumns(ls, x0, w) {
+  if (ls.length < 12 || !(w > 0)) return { ls, mode: 'single' };
+  const mid = x0 + w / 2, pad = w * 0.02;
+  const side = l => l.x1 <= mid + pad ? 'L' : l.x0 >= mid - pad ? 'R' : 'S';
+  const L = [], R = [], S2 = [];
+  ls.forEach(l => ({ L, R, S: S2 })[side(l)].push(l));
+  const n = ls.length;
+  if (L.length < n * 0.2 || R.length < n * 0.2) return { ls, mode: 'single' };
+  const colLines = [...L, ...R];
+  const top = Math.max(...colLines.map(l => l.y)), bottom = Math.min(...colLines.map(l => l.y));
+  const head = S2.filter(l => l.y > top), foot = S2.filter(l => l.y < bottom);
+  const middle = S2.length - head.length - foot.length;
+  if (L.length < n * 0.3 || R.length < n * 0.3 || middle > 0) return { ls, mode: 'unsure' };
+  const byY = (a, b) => b.y - a.y || a.x0 - b.x0;     // PDF'te y yukarı doğru artar
+  R.sort(byY);
+  if (R[0]) R[0] = { ...R[0], colStart: true };
+  return { ls: [...head.sort(byY), ...L.sort(byY), ...R, ...foot.sort(byY)], mode: 'cols' };
+}
+
+async function pdfPages(pdf, progress, ctl) {
+  const pages = [];
+  const sizeCount = {};
+  const n = pdf.numPages;
+  let colPages = 0, unsurePages = 0;
+  for (let p = 1; p <= n; p++) {
+    if (ctl.stop) throw stopped();      // her sayfada iptal denetimi
+    const pct = Math.round((p - 1) / n * 100);
+    progress(`sayfa ${p}/${n} · %${pct}`, pct);
+    const page = await race(pdf.getPage(p), ctl);
+    const tc = await race(page.getTextContent(), ctl);
+    const [vx0, , vx1] = page.view;
+    const pageW = vx1 - vx0;
+    const lines = [];
+    let cur = null, lastX = 0;
+    for (const it of tc.items) {
+      if (!('str' in it)) continue;
+      const x = it.transform[4], y = it.transform[5], w = it.width || 0;
+      const h = Math.round(Math.abs(it.transform[3]) || it.height || 0);
+      if (!it.str.trim() && !it.hasEOL) { if (cur && it.str) cur.text += ' '; continue; }
+      let newLine = !cur || Math.abs(y - cur.y) > Math.max(2, (h || cur.size) * 0.5);
+      // Aynı yükseklikte büyük boşluk: yan yana iki sütunun satırları ayrı kalsın
+      if (!newLine && S.columns && x - lastX > Math.max((h || cur.size) * 3, pageW * 0.04)) newLine = true;
+      if (newLine) {
+        if (cur) lines.push(cur);
+        cur = { text: it.str, y, size: h, x0: x, x1: x + w };
+      } else {
+        const gap = x - lastX;
+        if (gap > (h || 8) * 0.15 && !/\s$/.test(cur.text) && !/^\s/.test(it.str)) cur.text += ' ';
+        cur.text += it.str;
+        cur.size = Math.max(cur.size, h);
+        cur.x1 = Math.max(cur.x1, x + w);
+      }
+      lastX = x + w;
+      if (it.str.trim()) sizeCount[h] = (sizeCount[h] || 0) + it.str.length;
+      if (it.hasEOL && cur) { lines.push(cur); cur = null; }
+    }
+    if (cur) lines.push(cur);
+    lines.forEach(l => l.text = cleanText(l.text.replace(/\s+/g, ' ').trim().replace(/\u00AD$/, '-')).trim());
+    let kept = lines.filter(l => l.text);
+    if (S.columns) {
+      const r = orderColumns(kept, vx0, pageW);
+      kept = r.ls;
+      if (r.mode === 'cols') colPages++; else if (r.mode === 'unsure') unsurePages++;
+    }
+    pages.push(kept);
+    page.cleanup();
+  }
+
+  // Gövde yazı boyutu = en çok karakter taşıyan boyut
+  const body = +Object.entries(sizeCount).sort((a, b) => b[1] - a[1])[0]?.[0] || 10;
+
+  // Her sayfada tekrar eden kısa üst/alt bilgileri (dergi adı, sayfa no) çıkar
+  const norm = s => s.toLowerCase().replace(/\d+/g, '#').replace(/\s+/g, ' ').trim();
+  const edgeCount = {};
+  pages.forEach(ls => {
+    const edges = new Set([...ls.slice(0, 2), ...ls.slice(-2)].filter(l => l.text.length <= 70).map(l => norm(l.text)));
+    edges.forEach(k => edgeCount[k] = (edgeCount[k] || 0) + 1);
+  });
+  const minRep = Math.max(3, Math.ceil(pages.length * 0.5));
+  const repeated = !S.cleanEdges ? new Set() : new Set(Object.keys(edgeCount).filter(k => edgeCount[k] >= minRep || /^(sayfa |page )?#( \/ #| of #)?$/.test(k)));
+
+  let totalChars = 0, negGaps = 0, lineCount = 0, shortLines = 0, edgeLines = 0;
+  const out = [];
+  let para = '', prev = null;
+  const flush = () => { if (para) { out.push(para); para = ''; } };
+  const SENT_END = /[.!?…:;]["'»”’)\]]*$/;
+  const joinLine = (a, b) => S.joinHyphens && /\p{Ll}-$/u.test(a) && /^\p{Ll}/u.test(b) ? a.slice(0, -1) + b : a + ' ' + b;
+  // Sayfa ya da sütun başında: önceki paragraf cümle sonu olmadan bittiyse ve küçük harfle sürüyorsa birleştir
+  const canContinue = t => para && !BULLET.test(t) && !SENT_END.test(para) && /^\p{Ll}/u.test(t);
+  pages.forEach((ls, i) => {
+    const kept = ls.filter((l, j) => !((j < 2 || j >= ls.length - 2) && l.text.length <= 70 && repeated.has(norm(l.text))));
+    edgeLines += ls.length - kept.length;
+    if (S.pageMarks) { flush(); out.push(`\n\n---\n**[Sayfa ${i + 1}]**\n`); }
+    // Sayfa işaretleri kapalıyken önceki sayfanın son paragrafı açık kalır
+    let pageStart = i > 0 && !S.pageMarks;
+    prev = null;
+    for (const l of kept) {
+      totalChars += l.text.length; lineCount++;
+      if (l.text.length < 25) shortLines++;
+      const ratio = l.size / body;
+      if (ratio >= S.headingRatio && l.text.length < 140 && !/[.,;:]$/.test(l.text)) {
+        flush(); pageStart = false;
+        const lvl = ratio >= 1.5 ? '##' : '###';
+        if (prev && prev.heading && Math.abs(prev.size - l.size) < 1) {
+          out[out.length - 1] += ' ' + l.text;   // çok satırlı başlık
+        } else out.push(`${lvl} ${l.text}`);
+        prev = { ...l, heading: true };
+        continue;
+      }
+      let t = l.text;
+      if (pageStart || l.colStart) {
+        pageStart = false;
+        if (canContinue(t)) { para = joinLine(para, t); prev = { ...l, heading: false }; continue; }
+        flush();
+        if (l.colStart) prev = null;
+      }
+      const gap = prev && !prev.heading ? prev.y - l.y : 0;
+      if (prev && !prev.heading && gap < -l.size) negGaps++;   // yukarı sıçrama: sütun belirtisi
+      const bigGap = prev && !prev.heading && (gap > l.size * 1.75 || gap < 0);
+      if (bigGap) flush();
+      if (BULLET.test(t)) { flush(); t = t.replace(/^[•▪●◦‣–—]\s/, '- '); para = t; }
+      else if (!para) para = t;
+      else para = joinLine(para, t);
+      prev = { ...l, heading: false };
+    }
+    if (S.pageMarks) flush();
+  });
+  flush();
+
+  const md = out.join('\n\n').replace(/\n{3,}/g, '\n\n').trim();
+  const perPage = totalChars / Math.max(1, pdf.numPages);
+  const scanned = perPage < 40;
+  const notes = [];
+  if (scanned) notes.push('Neredeyse hiç metin yok: taranmış (resim) PDF olabilir. "Yazıyı tanı" düğmesiyle metni resimden okumayı deneyebilirsiniz.');
+  else {
+    if (repeated.size) notes.push(`${repeated.size} tekrar eden üst/alt bilgi kaldırıldı`);
+    if (colPages) notes.push(`${colPages} sayfa iki sütun olarak okundu`);
+    if (unsurePages) notes.push(`${unsurePages} sayfanın düzeni belirsiz, olduğu gibi bırakıldı`);
+  }
+  return { md, note: notes.join(' · '), warn: scanned, scanned, pages: pdf.numPages, negGaps, edgeLines, colPages, unsurePages, shortRatio: lineCount ? shortLines / lineCount : 0, lineCount };
+}
+
+/* ---------- Metin dosyaları (.txt, .md): kodlama tanıma ---------- */
+// windows-1252 bayt → karakter tablosu (bozuk "Ã§" gibi karakterleri geri çevirmek için)
+let CP1252 = null;
+function cp1252Bytes(s) {
+  if (!CP1252) {
+    CP1252 = new Map();
+    const t = new TextDecoder('windows-1252').decode(Uint8Array.from({ length: 256 }, (_, i) => i));
+    [...t].forEach((c, i) => CP1252.set(c, i));
+  }
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) { const b = CP1252.get(s[i]); if (b === undefined) return null; out[i] = b; }
+  return out;
+}
+// UTF-8 baytlarının yanlışlıkla tek baytlı okunmasından doğan karakterler (ç → Ã§, ı → Ä±, ş → ÅŸ)
+const MOJIBAKE = /[ÃÄÅ][\u0080-\u00BF\u0152\u0153\u0160\u0161\u0178\u017D\u017E\u0192\u02C6\u02DC\u2013\u2014\u2018-\u201E\u2020-\u2022\u2026\u2030\u2039\u203A\u20AC\u2122]/g;
+const badCount = t => (t.match(MOJIBAKE) || []).length + (t.match(/\uFFFD/g) || []).length + (t.match(/[\x00-\x08\x0E-\x1F]/g) || []).length;
+
+function decodeText(buf) {
+  const b = new Uint8Array(buf);
+  const dec = (enc, fatal = false) => new TextDecoder(enc, { fatal }).decode(b).replace(/^\uFEFF/, '');
+  let text, note;
+  const z = [0, 0], nn = Math.min(b.length, 4000);
+  for (let i = 0; i < nn; i++) if (!b[i]) z[i % 2]++;
+  if (b[0] === 0xEF && b[1] === 0xBB && b[2] === 0xBF) { text = dec('utf-8'); note = 'UTF-8'; }
+  else if (b[0] === 0xFF && b[1] === 0xFE) { text = dec('utf-16le'); note = 'UTF-16'; }
+  else if (b[0] === 0xFE && b[1] === 0xFF) { text = dec('utf-16be'); note = 'UTF-16'; }
+  else if (nn >= 4 && z[1] > nn * 0.3 && z[0] < nn * 0.05) { text = dec('utf-16le'); note = 'UTF-16'; }
+  else if (nn >= 4 && z[0] > nn * 0.3 && z[1] < nn * 0.05) { text = dec('utf-16be'); note = 'UTF-16'; }
+  else {
+    try { text = dec('utf-8', true); note = 'UTF-8'; }
+    catch {
+      // Türkçe Windows (1254) ile Batı Avrupa (1252) yalnızca ğ ı ş İ Ğ Ş harflerinde ayrışır
+      const t54 = dec('windows-1254'), t52 = dec('windows-1252');
+      const tr = (t54.match(/[ğışĞİŞ]/g) || []).length;
+      // Türkçede neredeyse hiç geçmeyen Batı harfleri (é, à, ó, ñ ...) Türkçeye özgülerden çoksa 1252
+      const western = (t52.match(/[àáãäåèéêëìíïñòóõùúÀÁÃÄÅÈÉÊËÌÍÏÑÒÓÕÙÚ]/g) || []).length;
+      if (tr && western > tr) { text = t52; note = 'UTF-8 değil: Batı Avrupa (Windows-1252) olarak okundu'; }
+      else { text = t54; note = 'UTF-8 değil: Türkçe Windows (Windows-1254) olarak okundu'; }
+    }
+  }
+  // İki kez dönüştürülmüş metni düzeltmeyi dene ("Ã§" → "ç")
+  let warn = false;
+  const bad = badCount(text);
+  if (bad >= 3) {
+    const raw = cp1252Bytes(text);
+    let fixed = null;
+    if (raw) try { fixed = new TextDecoder('utf-8', { fatal: true }).decode(raw); } catch { /* düzeltilemedi */ }
+    if (fixed !== null && badCount(fixed) < bad / 4) { text = fixed; note += ' · bozuk Türkçe karakterler düzeltildi'; }
+    else { warn = true; note += ` · ${bad} bozuk görünen karakter var: dosya yanlış kodlamayla kaydedilmiş olabilir, metni kontrol edin`; }
+  }
+  return { text, note: note === 'UTF-8' ? 'metin olduğu gibi alındı (UTF-8)' : note, warn };
+}
+
+/* ---------- Ortak ---------- */
+// Kod blokları dışındaki satırlar
+function mdLines(md) {
+  const res = []; let fence = false;
+  for (const l of md.split('\n')) {
+    if (/^\s*(```|~~~)/.test(l)) { fence = !fence; continue; }
+    if (!fence) res.push(l);
+  }
+  return res;
+}
+const stripFm = md => md.replace(/^---\n[\s\S]*?\n---\n/, '');
+
+// YAML çift tırnaklı dize: \ ve " kaçışlı, kontrol karakterleri \n \t \uXXXX
+const yq = v => '"' + String(v).replace(/[\\"]/g, m => '\\' + m)
+  .replace(/[\x00-\x1f\x7f\u0085\u2028\u2029]/g, c => ({ '\n': '\\n', '\t': '\\t', '\r': '\\r' })[c] || '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')) + '"';
+const yval = v => typeof v === 'number' ? String(v) : Array.isArray(v) ? '[' + v.map(yq).join(', ') + ']' : yq(v);
+const localDate = () => new Date().toLocaleDateString('sv');   // YYYY-AA-GG, yerel saat
+function yamlBlock(fields) {
+  const lines = Object.entries(fields).filter(([, v]) => v !== undefined && v !== null && v !== '' && v !== 0)
+    .map(([k, v]) => k === 'converted' ? `${k}: ${v}` : `${k}: ${yval(v)}`);
+  return `---\n${lines.join('\n')}\n---\n`;
+}
+
+// Belge = front matter + (H1 yoksa) "# dosya adı" + gövde
+function assemble(item, info, body) {
+  if (!S.frontMatter) return body;
+  const base = item.file.name.replace(/\.[^.]+$/, '');
+  const h1 = mdLines(body).find(l => /^#\s+\S/.test(l));
+  const fm = yamlBlock({
+    title: info.title || (h1 ? h1.replace(/^#\s+/, '').trim() : base),
+    author: info.author, source: item.file.name, type: info.type, pages: info.pages,
+    converted: localDate(), images_skipped: info.images, images_saved: info.imagesSaved
+  });
+  return fm + '\n' + (h1 ? '' : `# ${base}\n\n`) + body;
+}
+
+// Kalite raporu → kalite etiketi
+function quality(info, body) {
+  const ls = mdLines(body);
+  const headings = ls.filter(l => /^#{1,6}\s/.test(l)).length;
+  const tables = ls.filter(l => /^\|(\s*:?-{3,}:?\s*\|)+\s*$/.test(l)).length;
+  const code = (body.match(/^\s*(```|~~~)/gm) || []).length >> 1;
+  // Kısa satır oranı yalnızca PDF'te anlamlı (satırlar sayfadan kırpılarak gelir).
+  // Word/EPUB'da paragraflar gerçektir; "Örnek sonuç:" ya da SQL satırları hata belirtisi değildir.
+  const shortRatio = info.shortRatio ?? null, n = info.lineCount || 0;
+  const q = { headings, tables, code, images: info.images, imagesSaved: info.imagesSaved, edgeLines: info.edgeLines, negGaps: info.negGaps, colPages: info.colPages, unsurePages: info.unsurePages, pages: info.pages, shortRatio, scanned: !!info.scanned, blocked: info.blocked };
+  const low = [], mid = [];
+  if (q.scanned) low.push(info.type === 'pdf' ? 'taranmış PDF olabilir' : 'neredeyse hiç metin yok');
+  if (info.ocr) mid.push('yazı tanıma ile okundu: harf hataları olabilir');
+  q.ocr = !!info.ocr;
+  if (q.negGaps && q.pages && q.negGaps / q.pages >= 0.5) low.push('çok sütunlu düzen karışmış olabilir');
+  else if (q.negGaps) mid.push('bazı sayfalarda sütun karışıklığı belirtisi');
+  if (q.unsurePages) mid.push('bazı sayfaların düzeni belirsiz');
+  if (n >= 20 && shortRatio > 0.5) low.push('çok kısa satır oranı yüksek');
+  else if (n >= 20 && shortRatio > 0.3) mid.push('kısa satır oranı yüksek');
+  if (q.images >= 5) mid.push('çok sayıda görsel atlandı');
+  if (info.type === 'pdf' && q.pages >= 3 && !headings && !q.scanned) mid.push('başlık bulunamadı');
+  if (info.badText) mid.push('bozuk karakterler var');
+  q.level = low.length ? 'düşük' : mid.length ? 'orta' : 'yüksek';
+  q.reasons = [...low, ...mid];
+  return q;
+}
+const Q_CLS = { 'yüksek': 'q-high', 'orta': 'q-mid', 'düşük': 'q-low' };
+const Q_LABEL = 'Dönüşüm kalitesi: ';
+const Q_HELP = 'Güvenlik uyarısı değildir: metnin belgeden ne kadar doğru çıkarıldığına dair tahmindir.';
+
+function reportText(q) {
+  const parts = [`${q.headings} başlık`, `${q.tables} tablo`];
+  if (q.code) parts.push(`${q.code} kod bloğu`);
+  if (q.imagesSaved) parts.push(`${q.imagesSaved} resim kaydedilecek`);
+  if (q.images) parts.push(`${q.images} görsel atlandı`);
+  if (q.edgeLines != null) parts.push(`${q.edgeLines} üst/alt bilgi satırı kaldırıldı`);
+  if (q.colPages) parts.push(`${q.colPages} sayfa iki sütun`);
+  if (q.negGaps != null) parts.push(`sütun karışıklığı belirtisi: ${q.negGaps}`);
+  if (q.shortRatio != null) parts.push(`kısa satır: %${Math.round(q.shortRatio * 100)}`);
+  if (q.blocked) parts.push(`${q.blocked} güvensiz öğe temizlendi`);
+  if (q.ocr) parts.push('yazı tanıma (OCR)');
+  if (q.scanned) parts.push('taranmış uyarısı');
+  return (q.edited ? 'düzenlemeden sonra güncellendi · ' : '') + parts.join(' · ') + (q.reasons.length ? ' — ' + q.reasons.join('; ') : '');
+}
+
+/* ---------- LLM/RAG parçalama ---------- */
+const estTok = s => Math.round(s.length / S.tokenRatio);
+
+// Paragraf sınırları (kod bloğu içinde bölmez)
+function splitParas(text) {
+  const out = []; let cur = [], fence = false;
+  for (const l of text.split('\n')) {
+    if (/^\s*(```|~~~)/.test(l)) fence = !fence;
+    if (!fence && !l.trim()) { if (cur.length) out.push(cur.join('\n')); cur = []; }
+    else cur.push(l);
+  }
+  if (cur.length) out.push(cur.join('\n'));
+  return out;
+}
+
+// Önce başlık sınırlarından, bölüm büyükse paragraf sınırlarından böler
+function chunkMd(item) {
+  const max = S.chunkTokens;
+  if (!max || !ready(item)) return null;
+  const key = max + '|' + S.tokenRatio;
+  if (item._ck && item._ck.md === item.md && item._ck.key === key) return item._ck.parts;
+  const m = item.md.match(/^---\n([\s\S]*?)\n---\n/);
+  const fm = m ? m[1] : '', body = m ? item.md.slice(m[0].length) : item.md;
+  const sections = []; const path = []; let cur = { path: [], lines: [] }, fence = false;
+  for (const l of body.split('\n')) {
+    if (/^\s*(```|~~~)/.test(l)) fence = !fence;
+    const h = !fence && l.match(/^(#{1,6})\s+(.*)$/);
+    if (h) {
+      if (cur.lines.some(x => x.trim())) sections.push(cur);
+      const lvl = h[1].length; path.length = lvl - 1; path[lvl - 1] = h[2].trim();
+      cur = { path: path.filter(Boolean), lines: [l] };
+    } else cur.lines.push(l);
+  }
+  if (cur.lines.some(x => x.trim())) sections.push(cur);
+
+  const parts = []; let buf = [], bufTok = 0, bufPath = null;
+  const emit = () => { if (buf.length) parts.push({ path: bufPath || [], text: buf.join('\n\n').trim() }); buf = []; bufTok = 0; bufPath = null; };
+  const add = (text, tok, p) => { if (bufTok + tok > max && buf.length) emit(); if (!bufPath) bufPath = p; buf.push(text); bufTok += tok; };
+  for (const sec of sections) {
+    const text = sec.lines.join('\n').trim(), tok = estTok(text);
+    if (tok <= max) { add(text, tok, sec.path); continue; }
+    emit();
+    for (const para of splitParas(text)) {
+      const pt = estTok(para);
+      // Tek paragraf bile sığmıyorsa son çare: cümle sınırları (kod bloğu ve tablo hariç)
+      if (pt > max && !/^\s*(```|~~~|\|)/.test(para)) {
+        let grp = '';
+        for (const x of para.split(/(?<=[.!?…])\s+/)) {
+          if (grp && estTok(grp + ' ' + x) > max) { emit(); add(grp, estTok(grp), sec.path); emit(); grp = x; }
+          else grp = grp ? grp + ' ' + x : x;
+        }
+        if (grp) add(grp, estTok(grp), sec.path);
+      } else add(para, pt, sec.path);
+    }
+    emit();
+  }
+  emit();
+
+  const base = item.mdName.replace(/\.md$/i, '');
+  const w = Math.max(3, String(parts.length).length);
+  const res = parts.map((pt, i) => {
+    const id = `${base}.part-${String(i + 1).padStart(w, '0')}`;
+    const meta = [fm, `chunk_id: ${yq(id)}`, `chunk_index: ${i + 1}`, `chunk_total: ${parts.length}`, `heading_path: ${yval(pt.path)}`].filter(Boolean).join('\n');
+    return { name: id + '.md', text: `---\n${meta}\n---\n\n${pt.text}\n`, tok: estTok(pt.text) };
+  });
+  item._ck = { md: item.md, key, parts: res };
+  return res;
+}
+
+// Kaydedilecek dosyalar: parçalama açıksa parçalar, değilse tek .md
+const outFiles = item => chunkMd(item)?.map(p => ({ name: p.name, text: p.text })) || [{ name: item.mdName, text: item.md }];
+
+// Dönüşmüş ve kaydedilebilir öğe
+const ready = it => !!it && (it.status === 'ok' || it.status === 'warn');
+// Kaydedilmemiş: dönüşmüş ama hiç kaydedilmemiş ya da kayıttan sonra düzenlenmiş
+const unsaved = it => ready(it) && (it.dirty || !it.saved);
+const LABEL = { ok:'✓ hazır', warn:'⚠ kontrol edin', err:'✕ olmadı', busy:'… çalışıyor', stopped:'■ durduruldu', queued:'◷ sırada' };
+const announce = msg => { $('live').textContent = msg; };
+
+// Listeye eklerken reddedilen dosyalar (dönüştürmeye hiç başlanmaz)
+function rejectReason(f) {
+  const ext = extOf(f.name);
+  if (ext === 'doc') return 'Eski .doc biçimi desteklenmiyor. Word\'de "Farklı Kaydet → Word Belgesi (.docx)" yapıp yeniden deneyin.';
+  if (!SUPPORTED.includes(ext)) return 'Desteklenmeyen dosya türü. Yalnızca .docx, .pdf, .epub, .txt ve .md dönüştürülebilir.';
+  if (!f.size) return 'Dosya boş (ya da bir klasör: klasörü sürükleyip bırakın)';
+  return '';
+}
+
+async function convert(item, { autoSave = S.autoSave } = {}) {
+  const ext = extOf(item.file.name);
+  const ctl = item.ctl = makeCtl();
+  const set = (status, note) => {
+    item.status = status; item.note = note || ''; item.pct = null; update(item);
+    if (item === items[selected]) show();
+    if (status !== 'busy') announce(`${item.mdName}: ${LABEL[status]}${note ? '. ' + note : ''}`);
+  };
+  const progress = (msg, pct = null) => { if (item.ctl === ctl && !ctl.stop) { item.note = msg; item.pct = pct; update(item); updateQueue(); } };
+  item.md = ''; item.saved = ''; item.q = null; item.info = null; item.media = []; item.edited = item.dirty = false;
+  const reject = rejectReason(item.file);
+  if (reject) { item.fatal = true; return set('err', reject); }
+  set('busy', item.file.size > BIG_BYTES ? `dönüştürülüyor… (${mb(item.file.size)} MB, biraz sürebilir)` : 'dönüştürülüyor…');
+  try {
+    const buf = await race(item.file.arrayBuffer(), ctl);
+    const media = S.images && (ext === 'docx' || ext === 'epub') ? newMedia(item) : null;
+    let md, status = 'ok', note = '', info, escapeAll = true;
+    if (ext === 'docx') {
+      const r = await docxToMd(buf, ctl, media);
+      info = { type: 'docx', images: r.skipped, imagesSaved: r.saved, blocked: r.blocked }; md = r.md; note = r.note;
+    } else if (ext === 'pdf') {
+      const r = await pdfToMd(buf, progress, ctl, S.ocr || item.forceOcr);
+      item.forceOcr = false;
+      info = { type: 'pdf', ocr: r.ocr, pages: r.pages, scanned: r.scanned, negGaps: r.negGaps, edgeLines: r.edgeLines, colPages: r.colPages, unsurePages: r.unsurePages, shortRatio: r.shortRatio, lineCount: r.lineCount };
+      md = r.md; note = r.note; if (r.warn) status = 'warn';
+    } else if (ext === 'epub') {
+      const r = await epubToMd(buf, progress, ctl, media);
+      info = { type: 'epub', title: r.title, author: r.author, images: r.skipped, imagesSaved: r.saved, blocked: r.blocked, scanned: r.warn };
+      md = r.md; note = r.note; if (r.warn) status = 'warn';
+    } else {
+      const r = decodeText(buf);
+      info = { type: ext, badText: r.warn }; md = r.text; note = r.note; if (r.warn) status = 'warn';
+      escapeAll = ext === 'txt';   // .md zaten Markdown: yalnızca tehlikeli olanlar etkisizleşir
+    }
+    if (ctl.stop) throw stopped();
+    if (item.removed || item.ctl !== ctl) return;   // kaldırıldı ya da yeniden başlatıldı
+    md = md.trim();
+    // Başlıktaki "1\." kaçışı gereksiz (başlık liste olamaz): "## 1. CREATE"
+    if (ext === 'docx' || ext === 'epub') md = md.replace(/^(#{1,6} \d+)\\\./gm, '$1.');
+    const g = mdGuard(md, escapeAll);
+    md = g.md; info.blocked = (info.blocked || 0) + g.n;
+    item.info = info; item.media = media?.list || [];
+    item.q = quality(info, md);
+    if (ext !== 'txt' && ext !== 'md') md = assemble(item, info, md);
+    item.md = md.trim() + '\n';
+    const extra = [];
+    if (info.imagesSaved) extra.push(`${info.imagesSaved} resim alındı`);
+    if (info.images) extra.push(`${info.images} görsel atlandı`);
+    if (info.blocked) extra.push(`${info.blocked} güvensiz bağlantı ya da kod temizlendi`);
+    note = [note, ...extra].filter(Boolean).join(' · ');
+    set(status, note);
+    if (autoSave) await save(item);
+  } catch (e) {
+    if (item.removed || item.ctl !== ctl) return;
+    if (e.name === 'AbortError') return set('stopped', 'Durduruldu' + (item.note && item.note !== 'dönüştürülüyor…' ? ` (${item.note})` : ''));
+    console.error(e);
+    set('err', 'Hata: ' + (e.message || e));
+  }
+}
+
+/* ---------- Sıra (kuyruk): dosyalar tek tek dönüşür ---------- */
+const queue = [];
+let pumping = false;
+const run = { total: 0, done: 0, bytes: 0, ms: 0, cur: null, t0: 0 };
+
+function enqueue(list, autoSave) {
+  if (locked || !list.length) return;
+  // Klasör yokken birden çok dosya: tek tek indirme yerine hepsi bitince tek ZIP
+  const batch = { list, left: list.length, autoSave, zip: autoSave && !dirHandle && list.length > 1 };
+  for (const it of list) {
+    const job = { it, batch };
+    it._job = job; it.status = 'queued'; it.note = ''; it.pct = null; it.fatal = false;
+    queue.push(job); update(it);
+  }
+  run.total += list.length;
+  updateQueue();
+  pump();
+}
+
+async function pump() {
+  if (pumping) return;
+  pumping = true;
+  while (queue.length) {
+    const job = queue.shift(), it = job.it;
+    if (it._job === job && !it.removed && it.status === 'queued') {
+      run.cur = it; run.t0 = performance.now(); updateQueue();
+      await convert(it, { autoSave: job.batch.autoSave && !job.batch.zip });
+      if (ready(it)) { run.ms += performance.now() - run.t0; run.bytes += it.file.size; }
+    }
+    run.cur = null; run.done++;
+    if (--job.batch.left === 0 && job.batch.zip) {
+      const done = job.batch.list.filter(x => !x.removed && ready(x) && !x.saved);
+      try { if (done.length > 1) await downloadZip(done); else if (done.length) await save(done[0]); }
+      catch (e) { console.error(e); showWarn('Dosyalar indirilemedi: ' + (e.message || e)); }
+    }
+    updateQueue();
+  }
+  pumping = false;
+  Object.assign(run, { total: 0, done: 0, bytes: 0, ms: 0, cur: null });
+  updateQueue();
+}
+
+// Kalan süre: bu oturumda dönüşen baytların hızından tahmin
+function etaText() {
+  if (!run.bytes || run.ms < 300) return '';
+  const rate = run.ms / run.bytes;
+  let rest = queue.filter(j => j.it._job === j && j.it.status === 'queued' && !j.it.removed).reduce((s, j) => s + j.it.file.size, 0);
+  if (run.cur) rest += Math.max(0, run.cur.file.size * rate - (performance.now() - run.t0)) / rate;
+  const ms = rest * rate;
+  if (ms < 5000) return '';
+  return ms < 60000 ? ' · 1 dakikadan az kaldı' : ` · yaklaşık ${Math.round(ms / 60000)} dk kaldı`;
+}
+
+function updateQueue() {
+  const box = $('queue');
+  const active = pumping && run.total > 0;
+  box.hidden = !active || run.total < 2;   // tek dosyada listedeki çubuk yeterli
+  if (box.hidden) return;
+  const pos = Math.min(run.total, run.done + (run.cur ? 1 : 0));
+  $('queueText').textContent = `Dönüştürülüyor: ${pos}/${run.total}` + etaText();
+  const curPct = run.cur?.pct != null ? run.cur.pct / 100 : 0;
+  $('queueBar').value = Math.round((run.done + curPct) / run.total * 100);
+}
+
+function stopItem(item) {
+  if (item.status === 'queued') {
+    item._job = null; item.status = 'stopped'; item.note = 'Sıradan çıkarıldı';
+    update(item); updateQueue(); announce(item.mdName + ': sıradan çıkarıldı');
+  } else if (item.status === 'busy' && item.ctl) item.ctl.cancel();
+}
+function stopAll() {
+  items.filter(it => it.status === 'queued').forEach(stopItem);
+  items.filter(it => it.status === 'busy').forEach(stopItem);
+  announce('Tüm dönüşümler durduruldu');
+}
+
+/* ---------- Kayıt ---------- */
+const hhmm = () => new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+
+function downloadBlob(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+async function fileExists(dir, name) {
+  try { await dir.getFileHandle(name); return true; }
+  catch (e) { if (e.name === 'NotFoundError') return false; throw e; }
+}
+
+async function writeFile(dir, name, data) {
+  const fh = await dir.getFileHandle(name, { create: true });
+  const w = await fh.createWritable(); await w.write(data); await w.close();
+}
+
+// Klasördeki taban ad: öğe bu klasöre daha önce yazıldıysa aynısı; değilse çakışmada numaralı ad
+// (parçalarda ilk parça dosyasına bakılır)
+async function folderBase(item, files) {
+  const base = item.mdName.replace(/\.md$/i, '');
+  if (item.folder === dirHandle && item.folderBase) return item.folderBase;
+  if (S.overwrite) return base;
+  const probe = files[0].name.slice(base.length);   // ".md" ya da ".part-001.md"
+  let b = base;
+  for (let k = 2; await fileExists(dirHandle, b + probe); k++) b = `${base} ${k}`;
+  return b;
+}
+
+/* Sarı uyarı kutusu (klasöre yazılamadı vb.) */
+const saveFails = [];
+function showWarn(text) { $('warnText').textContent = text; $('warnBox').hidden = false; }
+$('warnClose').onclick = () => { $('warnBox').hidden = true; saveFails.length = 0; };
+function folderError(e) {
+  return ({
+    NotAllowedError: 'klasöre yazma izni yok; "Kayıt klasörünü seç" ile klasörü yeniden seçin',
+    SecurityError: 'klasöre yazma izni yok; "Kayıt klasörünü seç" ile klasörü yeniden seçin',
+    NotFoundError: 'klasör bulunamadı, taşınmış ya da silinmiş olabilir',
+    QuotaExceededError: 'diskte yer kalmadı',
+    NoModificationAllowedError: 'dosya başka bir programda açık olabilir',
+    InvalidStateError: 'dosya başka bir programda açık olabilir'
+  })[e?.name] || ('beklenmeyen hata: ' + (e?.message || e));
+}
+function warnSave(item, e) {
+  saveFails.push(item.mdName);
+  const who = saveFails.length === 1 ? `"${saveFails[0]}"` : `${saveFails.length} dosya`;
+  showWarn(`⚠ ${who} seçtiğiniz klasöre kaydedilemedi (${folderError(e)}). Bunun yerine İndirilenler klasörüne indirildi.`);
+}
+
+async function save(item) {
+  if (!ready(item) || item.removed) return;
+  const files = outFiles(item), media = item.media || [];
+  const base = item.mdName.replace(/\.md$/i, '');
+  if (dirHandle) {
+    try {
+      const b = await folderBase(item, files);
+      if (media.length) {
+        const mdir = await dirHandle.getDirectoryHandle('media', { create: true });
+        for (const m of media) await writeFile(mdir, m.name.slice('media/'.length), m.data);
+      }
+      for (const f of files) await writeFile(dirHandle, b + f.name.slice(base.length), f.text);
+      item.folder = dirHandle; item.folderBase = b; item.dirty = false;
+      const shown = b + files[0].name.slice(base.length);
+      item.saved = `${hhmm()}'de klasöre kaydedildi` + (files.length > 1 ? ` (${files.length} parça)` : shown !== item.mdName ? ` (${shown})` : '');
+      update(item); return;
+    } catch (e) {
+      console.warn('Klasöre yazılamadı, indirmeye geçiliyor', e);
+      warnSave(item, e);
+    }
+  }
+  if (files.length > 1 || media.length) {   // parçalar ya da resimler: tek ZIP
+    const zip = new JSZip();
+    files.forEach(f => zip.file(f.name, f.text));
+    media.forEach(m => zip.file(m.name, m.data));
+    downloadBlob(await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' }), base + (files.length > 1 ? '.parcalar.zip' : '.zip'));
+    item.saved = `${hhmm()}'de ZIP ile indirildi` + (files.length > 1 ? ` (${files.length} parça)` : '');
+  } else {
+    downloadBlob(new Blob([files[0].text], { type: 'text/markdown;charset=utf-8' }), files[0].name);
+    item.saved = `${hhmm()}'de indirildi`;
+  }
+  item.dirty = false; update(item);
+}
+
+// Seçilen öğeleri tek ZIP olarak indir (adlar listede zaten benzersiz)
+async function downloadZip(list) {
+  if (!list.length) return;
+  const zip = new JSZip();
+  list.forEach(it => {
+    outFiles(it).forEach(f => zip.file(f.name, f.text));
+    (it.media || []).forEach(m => zip.file(m.name, m.data));
+  });
+  const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+  const name = `markdown-${new Date().toLocaleDateString('sv')}.zip`;
+  downloadBlob(blob, name);
+  const t = hhmm();
+  list.forEach(it => { it.dirty = false; it.saved = `${t}'de ZIP ile indirildi`; update(it); });
+  announce(`${list.length} dosya ${name} olarak indirildi`);
+}
+
+/* ---------- Güvenli önizleme: Markdown → DOM (innerHTML yok, yalnızca textContent) ---------- */
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const INLINE = /(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)|!\[([^\]]*)\]\([^)]*\)|\[([^\]]+)\]\(([^)\s]*)[^)]*\)|\*\*(\S(?:[^*]*\S)?)\*\*|__(\S(?:[^_]*\S)?)__|\*(\S(?:[^*]*\S)?)\*|(?<![\p{L}\p{N}])_(\S(?:[^_]*\S)?)_(?![\p{L}\p{N}])|~~(\S(?:[^~]*\S)?)~~|\\([\\`*_{}\[\]()#+\-.!<>|~])/gu;
+function inline(parent, s, depth = 0) {
+  if (depth > 4) { parent.append(s); return; }
+  let last = 0, m;
+  const re = new RegExp(INLINE.source, 'gu');
+  while ((m = re.exec(s))) {
+    if (m.index > last) parent.append(s.slice(last, m.index));
+    if (m[1]) parent.append(el('code', '', m[2]));
+    else if (m[0].startsWith('![')) parent.append(el('span', 'pv-img', '🖼 ' + (m[3] || 'görsel')));
+    else if (m[4] !== undefined) {
+      let node;
+      if (/^(https?:|mailto:)/i.test(m[5])) { node = el('a'); node.href = m[5]; node.rel = 'noopener noreferrer'; node.target = '_blank'; }
+      else { node = el('span', 'pv-link'); node.title = m[5]; }
+      inline(node, m[4], depth + 1); parent.append(node);
+    }
+    else if (m[6] || m[7]) { const b = el('strong'); inline(b, m[6] || m[7], depth + 1); parent.append(b); }
+    else if (m[8] || m[9]) { const i = el('em'); inline(i, m[8] || m[9], depth + 1); parent.append(i); }
+    else if (m[10]) { const d = el('del'); inline(d, m[10], depth + 1); parent.append(d); }
+    else if (m[11]) parent.append(m[11]);
+    last = re.lastIndex;
+  }
+  if (last < s.length) parent.append(s.slice(last));
+}
+const cells = row => row.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(c => c.trim());
+function renderMd(md) {
+  const root = document.createDocumentFragment();
+  const fm = md.match(/^---\n([\s\S]*?)\n---\n/);
+  if (fm) root.append(el('div', 'pv-meta', fm[1]));
+  const lines = (fm ? md.slice(fm[0].length) : md).split('\n');
+  const isBlock = l => /^\s*(```|~~~)|^#{1,6}\s|^>|^\s*([-*+]|\d{1,9}[.)])\s+|^\|/.test(l) || /^\s*([-*_])(\s*\1){2,}\s*$/.test(l);
+  let i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    let m;
+    if ((m = l.match(/^\s*(```|~~~)/))) {
+      const buf = []; i++;
+      while (i < lines.length && !lines[i].trim().startsWith(m[1])) buf.push(lines[i++]);
+      i++;
+      const pre = el('pre'); pre.append(el('code', '', buf.join('\n'))); root.append(pre);
+      continue;
+    }
+    if (!l.trim()) { i++; continue; }
+    if ((m = l.match(/^(#{1,6})\s+(.*)$/))) { const h = el('h' + m[1].length); inline(h, m[2]); root.append(h); i++; continue; }
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)) { root.append(el('hr')); i++; continue; }
+    if (/^\|/.test(l) && /^\|(\s*:?-{3,}:?\s*\|)+\s*$/.test(lines[i + 1] || '')) {
+      const t = el('table'), th = el('thead'), tb = el('tbody'), hr = el('tr');
+      cells(l).forEach(c => { const x = el('th'); inline(x, c); hr.append(x); });
+      th.append(hr); t.append(th, tb); i += 2;
+      while (i < lines.length && /^\|/.test(lines[i])) {
+        const tr = el('tr'); cells(lines[i++]).forEach(c => { const x = el('td'); inline(x, c); tr.append(x); }); tb.append(tr);
+      }
+      root.append(t); continue;
+    }
+    if (/^>/.test(l)) {
+      const buf = [];
+      while (i < lines.length && /^>/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, ''));
+      const q = el('blockquote'), p = el('p'); inline(p, buf.join(' ')); q.append(p); root.append(q);
+      continue;
+    }
+    if ((m = l.match(/^\s*([-*+]|\d{1,9}[.)])\s+/))) {
+      const list = el(/\d/.test(m[1]) ? 'ol' : 'ul');
+      while (i < lines.length && /^\s*([-*+]|\d{1,9}[.)])\s+/.test(lines[i])) {
+        let text = lines[i++].replace(/^\s*([-*+]|\d{1,9}[.)])\s+/, '');
+        while (i < lines.length && /^\s{2,}\S/.test(lines[i]) && !/^\s*([-*+]|\d{1,9}[.)])\s+/.test(lines[i])) text += ' ' + lines[i++].trim();
+        const li = el('li'); inline(li, text); list.append(li);
+      }
+      root.append(list); continue;
+    }
+    const buf = [l];
+    i++;
+    while (i < lines.length && lines[i].trim() && !isBlock(lines[i])) buf.push(lines[i++]);
+    const p = el('p'); inline(p, buf.join(' ')); root.append(p);
+  }
+  return root;
+}
+
+/* ---------- Liste ---------- */
+const fmtTok = n => n > 1000 ? (n / 1000).toFixed(1) + 'k' : String(n);
+
+// Listede benzersiz ad: rapor.md → rapor (pdf).md → rapor (pdf) 2.md
+function uniqueMdName(fileName) {
+  const dot = fileName.lastIndexOf('.');
+  const base = dot > 0 ? fileName.slice(0, dot) : fileName;
+  const ext = dot > 0 ? fileName.slice(dot + 1).toLowerCase() : '';
+  const taken = new Set(items.map(it => it.mdName.toLowerCase()));
+  const free = n => !taken.has(n.toLowerCase());
+  if (free(base + '.md')) return base + '.md';
+  const tagged = ext ? `${base} (${ext})` : base;
+  if (ext && free(tagged + '.md')) return tagged + '.md';
+  let k = 2; while (!free(`${tagged} ${k}.md`)) k++;
+  return `${tagged} ${k}.md`;
+}
+
+// Her öğenin li'si bir kez kurulur; sonra yalnızca durum satırları güncellenir
+function buildLi(item) {
+  const li = el('li');
+  li.tabIndex = 0;
+  const rm = el('button', 'rm', '✕'); rm.title = 'Listeden kaldır'; rm.setAttribute('aria-label', item.mdName + ' öğesini kaldır');
+  rm.onclick = e => { e.stopPropagation(); removeItem(item); };
+  const retry = el('button', 'retry', 'Yeniden dene'); retry.hidden = true;
+  const ocrBtn = el('button', 'ocr', 'Yazıyı tanı'); ocrBtn.hidden = true;
+  ocrBtn.title = 'Taranmış sayfalardaki yazıyı resimden oku (OCR)';
+  ocrBtn.onclick = e => { e.stopPropagation(); item.forceOcr = true; enqueue([item], S.autoSave); };
+  retry.onclick = e => { e.stopPropagation(); enqueue([item], S.autoSave); };
+  const stop = el('button', 'stop', 'Durdur'); stop.hidden = true;
+  stop.onclick = e => { e.stopPropagation(); stopItem(item); };
+  const bar = el('progress'); bar.max = 100; bar.hidden = true; bar.setAttribute('aria-label', item.mdName + ' ilerleme');
+  const st = el('span');
+  const meta = el('div', 'meta'); meta.append(st, el('span'), el('span', 'ed'));
+  const qual = el('div', 'meta');
+  const acts = el('div', 'acts'); acts.append(stop, retry, ocrBtn);
+  li.append(el('div', 'name', item.mdName), meta, qual, el('div', 'meta note'), bar, acts, rm);
+  li.onclick = () => { select(items.indexOf(item)); setView('out'); };
+  item.li = li; item.ui = { st, qual, extra: meta.children[1], ed: meta.children[2], note: li.querySelector('.note'), retry, stop, bar, ocrBtn };
+  [rm, retry, stop, ocrBtn].forEach(b => b.disabled = locked);
+  return li;
+}
+
+function update(item) {
+  if (!item.ui) return;
+  const u = item.ui, busy = item.status === 'busy';
+  u.st.className = { ok:'st-ok', warn:'st-warn', err:'st-err', stopped:'st-warn' }[item.status] || '';
+  u.st.textContent = LABEL[item.status] || '';
+  const tok = item.md ? ` · ~${fmtTok(estTok(item.md))} token` : '';
+  const parts = chunkMd(item);
+  u.extra.textContent = tok + (parts ? ` · ${parts.length} parça` : '') + (item.saved ? ' · ' + item.saved : ready(item) ? ' · kaydedilmedi' : '');
+  u.qual.textContent = item.q && ready(item) ? Q_LABEL + item.q.level : '';
+  u.qual.className = 'meta ' + (item.q ? Q_CLS[item.q.level] : '');
+  u.qual.title = [Q_HELP, ...(item.q?.reasons || [])].join('\n');
+  u.ed.textContent = item.edited ? ' · ✎ düzenlendi' + (item.dirty && item.saved ? ' (son hâli kaydedilmedi)' : '') : '';
+  u.note.textContent = item.note || '';
+  u.retry.hidden = !((item.status === 'err' && !item.fatal) || item.status === 'stopped');
+  u.ocrBtn.hidden = !(ready(item) && item.info?.type === 'pdf' && item.info.scanned && !item.info.ocr);
+  u.stop.hidden = !(busy || item.status === 'queued');
+  u.stop.textContent = item.status === 'queued' ? 'Sıradan çıkar' : 'Durdur';
+  u.stop.disabled = locked || (busy && item.ctl?.stop);
+  u.bar.hidden = !busy;
+  if (item.pct != null) u.bar.value = item.pct; else u.bar.removeAttribute('value');   // değersiz: belirsiz ilerleme
+  updateBar();
+}
+
+function updateBar() {
+  const any = items.some(ready);
+  $('saveAll').hidden = !dirHandle;
+  $('saveAll').disabled = $('zipAll').disabled = locked || !any;
+  $('zipAll').textContent = dirHandle ? 'Hepsini ZIP indir' : 'Hepsini indir (.zip)';
+  $('clearList').disabled = locked || !items.length;
+  const q = $('search').value.trim();
+  const shown = items.filter(it => !it.li.hidden).length;
+  $('count').textContent = !items.length ? 'Liste boş' : q ? `${shown}/${items.length} dosya` : items.length + ' dosya';
+  $('search').hidden = items.length < 2 && !q;
+}
+
+function applyFilter() {
+  const q = $('search').value.trim().toLocaleLowerCase('tr');
+  items.forEach(it => it.li.hidden = !!q && !it.mdName.toLocaleLowerCase('tr').includes(q));
+  updateBar();
+}
+
+function select(i) {
+  items.forEach((it, j) => {
+    it.li.classList.toggle('sel', j === i);
+    if (j === i) it.li.setAttribute('aria-current', 'true'); else it.li.removeAttribute('aria-current');
+  });
+  selected = i;
+  show();
+}
+
+// Dar ekranda liste ile sonuç arasında geçiş
+const narrow = () => matchMedia('(max-width:820px)').matches;
+function setView(v) {
+  if (v === 'out' && !narrow()) return;
+  document.body.dataset.view = v;
+  $('tabList').setAttribute('aria-pressed', String(v !== 'out'));
+  $('tabOut').setAttribute('aria-pressed', String(v === 'out'));
+}
+
+// Metin / Görünüm
+let viewMode = 'md';
+function setMode(m) {
+  viewMode = m;
+  $('modeMd').setAttribute('aria-pressed', String(m === 'md'));
+  $('modePrev').setAttribute('aria-pressed', String(m === 'prev'));
+  show();
+}
+
+// Önizleme: textarea yalnızca seçili öğe ya da onun md'si değişince yazılır
+let shownItem = null, shownMd = null, prevItem = null, prevMd = null;
+function show() {
+  const it = items[selected] || null;
+  if (it !== shownItem || (it && it.md !== shownMd)) {
+    $('out').value = it?.md || '';
+    shownItem = it; shownMd = it?.md ?? null;
+  }
+  const out = $('out'), pv = $('preview');
+  const editable = !locked && ready(it);
+  out.readOnly = !editable;
+  out.setAttribute('aria-label', editable ? 'Markdown metni (düzenleyebilirsiniz)' : 'Markdown metni (salt okunur)');
+  out.hidden = viewMode !== 'md';
+  pv.hidden = viewMode !== 'prev';
+  $('editHint').hidden = !editable || viewMode !== 'md';
+  if (viewMode === 'prev' && (it !== prevItem || (it && it.md !== prevMd))) {
+    pv.replaceChildren(it?.md ? renderMd(it.md) : el('p', 'meta', 'Dönüştürülen belge burada biçimlenmiş olarak görünecek.'));
+    prevItem = it; prevMd = it?.md ?? null;
+  }
+  $('curName').textContent = it ? it.mdName + (it.edited ? ' (düzenlendi)' : '') : 'Sonuç';
+  const rep = $('report'), q = ready(it) && it.q;
+  rep.hidden = !q;
+  if (q) {
+    rep.replaceChildren(el('b', Q_CLS[q.level], Q_LABEL + q.level), document.createTextNode(' · ' + reportText(q)));
+    rep.title = Q_HELP;
+  }
+  $('copyBtn').disabled = $('saveBtn').disabled = locked || !ready(it);
+}
+
+// Kaldırma: süren dönüşüm hemen kesilir; düzenlenmiş ve kaydedilmemişse sorulur
+function removeItem(item) {
+  const i = items.indexOf(item);
+  if (i < 0) return false;
+  if (item.dirty && !confirm(`"${item.mdName}" üzerinde kaydedilmemiş değişiklikler var. Yine de listeden kaldırılsın mı?`)) return false;
+  item.removed = true; item._job = null;
+  if (item.ctl) item.ctl.cancel();
+  items.splice(i, 1); item.li.remove();
+  if (selected > i) selected--;
+  else if (selected === i) selected = items.length ? Math.min(i, items.length - 1) : -1;
+  select(selected);
+  updateBar(); updateQueue();
+  return true;
+}
+
+function clearList() {
+  const n = items.filter(unsaved).length;
+  if (n && !confirm(`${n} dosya henüz kaydedilmedi. Liste temizlenirse bu dönüşümler kaybolur. Devam edilsin mi?`)) return;
+  items.forEach(it => { it.removed = true; it._job = null; if (it.ctl) it.ctl.cancel(); });
+  items.length = 0; $('list').replaceChildren(); $('search').value = '';
+  selected = -1; show(); updateBar(); updateQueue();
+}
+
+function addFiles(files) {
+  if (locked) return;
+  const added = [], valid = [];
+  for (const f of files) {
+    const it = { file: f, mdName: uniqueMdName(f.name), md: '', status: '', note: '', media: [] };
+    items.push(it); added.push(it);
+    $('list').appendChild(buildLi(it));
+    const err = rejectReason(f);
+    if (err) { it.status = 'err'; it.note = err; it.fatal = true; update(it); }
+    else valid.push(it);
+  }
+  if (!added.length) return;
+  if (selected < 0) select(items.indexOf(added[0]));
+  applyFilter();
+  let autoSave = S.autoSave;
+  if (autoSave && valid.length > 1) {
+    const where = dirHandle ? `"${dirHandle.name}" klasörüne kaydedilecek` : 'bilgisayarınıza inecek (hepsi tek bir .zip dosyası olarak)';
+    autoSave = confirm(`${valid.length} dosya dönüştürülünce ${where}.\n\nTamam: kaydet.\nİptal: kaydetmeden listede beklesin.`);
+  }
+  enqueue(valid, autoSave);
+}
+
+// Bırakılan klasörlerin içindeki desteklenen dosyalar (alt klasörler dahil)
+async function filesFromDrop(dt) {
+  // webkitGetAsEntry olay sırasında (eşzamanlı) çağrılmalı
+  const entries = [...(dt.items || [])].filter(i => i.kind === 'file').map(i => i.webkitGetAsEntry?.() || null);
+  if (!entries.length || entries.some(e => !e) || entries.every(e => e.isFile)) return { files: [...dt.files] };
+  const files = []; let skipped = 0, dirs = 0, capped = false;
+  const getFile = e => new Promise((res, rej) => e.file(res, rej));
+  async function walk(e, top) {
+    if (files.length >= MAX_FOLDER_FILES) { capped = true; return; }
+    if (e.isFile) {
+      if (top || SUPPORTED.includes(extOf(e.name))) files.push(await getFile(e)); else skipped++;
+      return;
+    }
+    dirs++;
+    const rd = e.createReader();
+    for (;;) {
+      const batch = await new Promise((res, rej) => rd.readEntries(res, rej));
+      if (!batch.length) break;
+      for (const c of batch) await walk(c, false);
+    }
+  }
+  for (const e of entries) await walk(e, true);
+  return { files, skipped, dirs, capped };
+}
+
+/* ---------- Arayüz ---------- */
+const drop = $('drop');
+drop.onclick = () => { if (!locked) $('picker').click(); };
+drop.onkeydown = e => { if (!locked && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $('picker').click(); } };
+$('picker').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); if (!locked) drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', async e => {
+  if (locked) return;
+  let r;
+  try { r = await filesFromDrop(e.dataTransfer); }
+  catch (err) { console.warn(err); return showWarn('Bırakılan klasör okunamadı. Dosyaları klasörden seçip tek tek bırakmayı deneyin.'); }
+  if (r.dirs) {
+    if (!r.files.length) return showWarn('Bırakılan klasörde dönüştürülebilecek dosya (.docx, .pdf, .epub, .txt, .md) bulunamadı.');
+    const msg = [`Klasörden ${r.files.length} dosya eklendi`];
+    if (r.skipped) msg.push(`${r.skipped} desteklenmeyen dosya atlandı`);
+    if (r.capped) msg.push(`en fazla ${MAX_FOLDER_FILES} dosya alınabildi`);
+    announce(msg.join(', '));
+    if (r.capped) showWarn(msg.join(', ') + '.');
+  }
+  addFiles(r.files);
+});
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
+
+// Liste klavye: ↑ ↓ Home End ile gezin, Enter/Boşluk aç, Delete kaldır
+$('list').addEventListener('keydown', e => {
+  const li = e.target.closest?.('li');
+  if (!li || e.target !== li || locked) return;
+  const vis = items.filter(it => !it.li.hidden);
+  const idx = vis.findIndex(it => it.li === li), it = vis[idx];
+  if (!it) return;
+  let to = null;
+  switch (e.key) {
+    case 'ArrowDown': to = vis[idx + 1]; break;
+    case 'ArrowUp': to = vis[idx - 1]; break;
+    case 'Home': to = vis[0]; break;
+    case 'End': to = vis[vis.length - 1]; break;
+    case 'Enter': case ' ': e.preventDefault(); select(items.indexOf(it)); setView('out'); return;
+    case 'Delete': case 'Backspace': {
+      e.preventDefault();
+      const next = vis[idx + 1] || vis[idx - 1];
+      if (removeItem(it) && next) { next.li.focus(); select(items.indexOf(next)); }
+      return;
+    }
+    default: return;
+  }
+  e.preventDefault();
+  if (to) { to.li.focus(); select(items.indexOf(to)); }
+});
+$('search').oninput = applyFilter;
+
+// Ayar kutuları
+function syncBoxes() {
+  for (const k in DEFAULTS) {
+    const box = $('opt-' + k);
+    if (!box) continue;
+    if (typeof DEFAULTS[k] === 'boolean') { box.checked = S[k]; continue; }
+    // Listede olmayan eski bir değer kaydedildiyse seçenek olarak ekle
+    if (box.tagName === 'SELECT' && ![...box.options].some(o => +o.value === S[k])) box.add(new Option(`Özel: ${S[k]}`, S[k]));
+    box.value = S[k];
+  }
+}
+for (const k in DEFAULTS) {
+  const box = $('opt-' + k);
+  if (!box) continue;
+  const num = typeof DEFAULTS[k] === 'number';
+  box.onchange = () => {
+    if (num) {
+      const v = k === 'chunkTokens' ? Math.round(+box.value) : +box.value;
+      S[k] = validSetting(k, v) ? v : DEFAULTS[k];
+      box.value = S[k];
+      items.forEach(update); show();        // token ve parça sayıları yeniden hesaplansın
+    } else {
+      // Üzerine yazma geri alınamaz: ikinci onay
+      if (k === 'overwrite' && box.checked && !confirm('Seçtiğiniz klasörde aynı adlı eski dosyalar kalıcı olarak değiştirilecek; bu geri alınamaz. Açılsın mı?\n\n(Bu seçenek sayfa yenilenince yeniden kapanır.)')) { box.checked = false; return; }
+      S[k] = box.checked;
+    }
+    storeSettings();
+  };
+}
+
+// Tema: Otomatik (sistem) → Açık → Koyu
+const THEMES = { auto: 'Otomatik', light: 'Açık', dark: 'Koyu' };
+function applyTheme() {
+  if (S.theme === 'auto') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = S.theme;
+  $('themeBtn').textContent = 'Tema: ' + THEMES[S.theme];
+}
+$('themeBtn').onclick = () => {
+  S.theme = { auto: 'light', light: 'dark', dark: 'auto' }[S.theme];
+  applyTheme(); storeSettings(); announce('Tema: ' + THEMES[S.theme]);
+};
+
+syncBoxes(); applyTheme();
+$('resetSettings').onclick = () => {
+  Object.assign(S, DEFAULTS); storeSettings(); syncBoxes(); applyTheme();
+  items.forEach(update); show();
+  announce('Ayarlar varsayılana döndü');
+};
+
+// Klasör seçme yalnızca File System Access API olan tarayıcılarda (Chrome, Edge)
+if (window.showDirectoryPicker) {
+  $('pickFolder').onclick = async () => {
+    try {
+      dirHandle = await showDirectoryPicker({ mode: 'readwrite' });
+      $('folderInfo').textContent = 'Kayıt klasörü: ' + dirHandle.name;
+      updateBar();
+    } catch (e) { /* vazgeçildi */ }
+  };
+} else {
+  $('pickFolder').hidden = true;
+  $('opt-overwrite').disabled = true;
+  $('folderInfo').textContent = 'Bu tarayıcı klasöre kaydetmeyi desteklemiyor; dosyalar İndirilenler klasörüne iner, birden çok dosya tek .zip olur. '
+    + 'İpucu: Firefox ayarlarında "Dosyaların nereye kaydedileceğini her zaman sor" seçeneğini açarsanız klasörü her seferinde siz seçersiniz.';
+}
+
+$('saveAll').onclick = async () => { saveFails.length = 0; for (const it of [...items]) if (ready(it)) await save(it); };
+$('zipAll').onclick = () => downloadZip(items.filter(ready));
+$('saveBtn').onclick = () => ready(items[selected]) && save(items[selected]);
+$('clearList').onclick = clearList;
+$('stopAll').onclick = stopAll;
+$('tabList').onclick = () => setView('list');
+$('tabOut').onclick = () => setView('out');
+$('modeMd').onclick = () => setMode('md');
+$('modePrev').onclick = () => setMode('prev');
+
+// Kaydedilmemiş dönüşüm ya da süren iş varken sayfadan çıkarken sor
+window.addEventListener('beforeunload', e => {
+  if (items.some(unsaved) || items.some(it => it.status === 'busy' || it.status === 'queued')) { e.preventDefault(); e.returnValue = ''; }
+});
+
+// Düzenleme: metin öğenin md'sine yazılır; kalite raporu kısa bir beklemeden sonra yeniden hesaplanır
+let qTimer = 0;
+$('out').addEventListener('input', () => {
+  const it = items[selected];
+  if (!ready(it)) return;
+  it.md = shownMd = $('out').value;
+  const first = !it.edited;
+  it.edited = it.dirty = true;
+  update(it);
+  if (first) $('curName').textContent = it.mdName + ' (düzenlendi)';
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => {
+    if (!ready(it) || !it.info) return;
+    it.q = quality(it.info, stripFm(it.md)); it.q.edited = true;
+    update(it); if (it === items[selected]) show();
+  }, 500);
+});
+
+$('copyBtn').onclick = async () => {
+  const btn = $('copyBtn');
+  try {
+    await navigator.clipboard.writeText(items[selected]?.md ?? $('out').value);
+    btn.textContent = 'Kopyalandı';
+  } catch (e) {
+    // Pano izni yoksa: metni seç, kullanıcı kendisi kopyalasın
+    console.warn('Panoya yazılamadı', e);
+    setMode('md');
+    $('out').focus(); $('out').select();
+    btn.textContent = 'Ctrl+C ile kopyalayın';
+  }
+  announce(btn.textContent);
+  clearTimeout(btn._t); btn._t = setTimeout(() => btn.textContent = 'Kopyala', 2500);
+};
+
+/* ---------- Başlangıç: kütüphane denetimi ---------- */
+// Bırakma alanını, tüm düğmeleri ve seçicileri kapatır, üstte hata kutusu gösterir
+function lockUI(title, detail) {
+  locked = true;
+  const box = $('fatal');
+  box.textContent = '⚠ ' + title;
+  const small = document.createElement('small'); small.textContent = detail; box.appendChild(small);
+  box.hidden = false;
+  document.querySelectorAll('button, input, select').forEach(el => el.disabled = true);
+  $('themeBtn').disabled = false;
+  drop.classList.remove('over'); drop.classList.add('disabled');
+  drop.setAttribute('aria-disabled', 'true'); drop.tabIndex = -1;
+  $('folderInfo').textContent = 'Uygulama kullanılamıyor.';
+}
+
+// Hatanın anlaşılır nedeni. İndirme başarısızsa dosyayı bütünlük denetimi olmadan bir kez daha
+// indirip özetini kendimiz karşılaştırırız (çalıştırılmaz): ağ engeli mi, SRI uyuşmazlığı mı?
+async function workerFailReason(e) {
+  if (e.name === 'SecurityError') return 'tarayıcı arka plan işçisine (Web Worker) izin vermedi';
+  if (/^HTTP /.test(e.message)) return 'CDN ' + e.message + ' döndürdü';
+  try {
+    const r = await fetch(WORKER_URL, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' });
+    if (!r.ok) return 'CDN HTTP ' + r.status + ' döndürdü';
+    if (!crypto.subtle) return 'dosya indirilemedi';
+    const h = await crypto.subtle.digest('SHA-384', await r.arrayBuffer());
+    const b64 = 'sha384-' + btoa(String.fromCharCode(...new Uint8Array(h)));
+    return b64 === WORKER_SRI ? 'dosya indi ama tarayıcı bütünlük denetimli indirmeye izin vermedi'
+                              : 'CDN\'deki dosya beklenen dosya değil (bütünlük/SRI tutmadı)';
+  } catch {
+    return 'cdn.jsdelivr.net\'e erişilemedi (bağlantı, reklam/izleme engelleyici ya da kurum ağı engelliyor olabilir)';
+  }
+}
+
+// 1. yol: Worker'ı SRI ile indir, Blob URL'den başlat (hızlı, arayüz donmaz)
+async function startBlobWorker() {
+  const r = await fetch(WORKER_URL, { integrity: WORKER_SRI, mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const blob = new Blob([await r.arrayBuffer()], { type: 'text/javascript' });
+  const src = URL.createObjectURL(blob);
+  const port = new Worker(src);
+  pdfjsLib.GlobalWorkerOptions.workerSrc = src;
+  // file:// kökeni "null" olduğundan pdf.js 3.x Blob'u importScripts ile sarar; bunu CSP engeller.
+  // Bu yüzden worker'ı kendimiz başlatıp port olarak veriyoruz (http ve file:// için aynı yol).
+  pdfjsLib.GlobalWorkerOptions.workerPort = port;
+}
+
+// 2. yol (yedek): aynı dosyayı SRI'li <script> ile yükle; pdf.js window.pdfjsWorker'ı
+// görünce worker'sız, ana iş parçacığında çalışır (daha yavaş ama aynı sonuç)
+function loadWorkerScript() {
+  return new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    sc.src = WORKER_URL; sc.integrity = WORKER_SRI; sc.crossOrigin = 'anonymous'; sc.referrerPolicy = 'no-referrer';
+    sc.onload = () => window.pdfjsWorker?.WorkerMessageHandler ? resolve() : reject(new Error('worker betiği beklenen nesneyi vermedi'));
+    sc.onerror = () => reject(new Error('worker betiği yüklenemedi'));
+    document.head.appendChild(sc);
+  });
+}
+
+function pdfNotice(parts) {
+  const box = $('pdfWarn');
+  box.replaceChildren(...parts.map(([tag, text]) => tag ? el(tag, '', text) : document.createTextNode(text)));
+  box.hidden = false;
+}
+
+async function loadPdfWorker() {
+  let reason;
+  try { await startBlobWorker(); return; }
+  catch (e) { console.warn('pdf.js worker başlatılamadı, yedek yola geçiliyor', e); reason = await workerFailReason(e); }
+  try {
+    await loadWorkerScript();
+    pdfjsLib.GlobalWorkerOptions.workerPort = null;
+    pdfNotice([['b', 'PDF yavaş modda: '], ['', `arka plan işçisi kurulamadı (${reason}). PDF'ler yine dönüştürülür, yalnızca büyük dosyalarda sayfa kısa süre takılabilir.`]]);
+  } catch (e2) {
+    console.error('pdf.js worker hiçbir yolla yüklenemedi', e2);
+    pdfNotice([['b', 'PDF dönüştürme kullanılamıyor: '], ['', `${reason}. Word, EPUB ve metin dosyaları çalışmaya devam ediyor. Sayfayı yenileyin; düzelmezse başka bir ağ ya da tarayıcı deneyin.`]]);
+    throw Object.assign(new Error(reason), { reason });
+  }
+}
+
+const LIBS = { 'pdf.js': 'pdfjsLib', 'mammoth': 'mammoth', 'JSZip': 'JSZip', 'Turndown': 'TurndownService', 'Turndown GFM': 'turndownPluginGfm' };
+const missing = Object.keys(LIBS).filter(k => !window[LIBS[k]]);
+const HELP = 'İnternet bağlantınızı kontrol edip sayfayı yenileyin. Bağlantı varsa CDN dosyası bütünlük (SRI) denetiminden geçmemiş olabilir; konsola bakın.';
+if (missing.length) {
+  lockUI('Gerekli kütüphaneler yüklenemedi: ' + missing.join(', '), HELP);
+} else {
+  td = new TurndownService({ headingStyle:'atx', codeBlockStyle:'fenced', bulletListMarker:'-', emDelimiter:'*' });
+  td.use(turndownPluginGfm.gfm);
+  // Resim: kaydedildiyse ![açıklama](media/...), değilse yer tutucu
+  td.addRule('img', { filter:'img', replacement:(c, n) => {
+    const src = n.getAttribute('src') || '';
+    if (!src.startsWith('media/')) return '*[görsel]*';
+    const alt = (n.getAttribute('alt') || '').replace(/[\[\]\\]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return `![${alt}](${src})`;
+  } });
+  td.addRule('emptyLinks', { filter: n => n.nodeName === 'A' && !n.textContent.trim(), replacement:() => '' });
+  // Word resim/tablo altyazısı: eğik yazı
+  td.addRule('caption', { filter: n => n.nodeName === 'P' && n.classList.contains('belge-altyazi'), replacement: c => c.trim() ? `\n\n*${c.trim()}*\n\n` : '' });
+  // Worker sorunu yalnızca PDF'i etkiler: arayüz kilitlenmez, PDF öğeleri nedeni yazar
+  workerReady = loadPdfWorker();
+  workerReady.catch(() => {});   // yakalanmamış söz uyarısını önle
+}
+updateBar();
+</script>
+</body>
+</html>
